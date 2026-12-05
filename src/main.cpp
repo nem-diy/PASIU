@@ -39,7 +39,7 @@ int main(int argc, char **argv)
 #endif
     QApplication::setOrganizationName(QStringLiteral("Pasiu"));
     QApplication::setApplicationName(QStringLiteral("pasiu"));
-    QApplication::setApplicationDisplayName(QStringLiteral("Pasiu"));
+    QApplication::setApplicationDisplayName(QStringLiteral("PASIU"));
     QApplication::setApplicationVersion(QStringLiteral(PASIU_VERSION));
     QApplication::setDesktopFileName(QStringLiteral("pasiu"));
     QApplication::setWindowIcon(QIcon(QStringLiteral(":/assets/breeze-icons/printer.svg")));

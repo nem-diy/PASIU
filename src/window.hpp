@@ -108,6 +108,7 @@ private:
     void changeLanguage(bool polish);
     void setTheme(Theme theme);
     void chooseImage();
+    void updateWindowTitle();
     void setImage(QImage image);
     void rotatePhoto(bool clockwise);
     void editCrop();

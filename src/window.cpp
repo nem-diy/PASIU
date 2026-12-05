@@ -160,7 +160,7 @@ bool showMessage(QWidget &parent, Theme theme, const QString &title, const QStri
 Window::Window(Language &language) : language_(language)
 {
     qApp->installEventFilter(this);
-    setWindowTitle(QStringLiteral("Pasiu"));
+    updateWindowTitle();
     setMinimumSize(720, 480);
     resize(1090, 740);
 
@@ -450,9 +450,7 @@ void Window::changeLanguage(bool polish)
     if (!discoveryMessage.isEmpty()) {
         discoveryStatus_->setText(text(discoveryMessage.constData()));
     }
-    if (!image_.isNull() && imagePath_.isEmpty()) {
-        setWindowTitle(QStringLiteral("%1 — Pasiu").arg(text("Scan")));
-    }
+    updateWindowTitle();
     syncPrinterPickers();
     statusBar()->clearMessage();
     updateLayout();
@@ -1049,6 +1047,17 @@ void Window::loadPhotos(const QStringList &paths, bool append)
     recordEdit();
 }
 
+void Window::updateWindowTitle()
+{
+    const QString name = QApplication::applicationDisplayName();
+    if (image_.isNull()) {
+        setWindowTitle(name);
+        return;
+    }
+    const QString document = imagePath_.isEmpty() ? text("Scan") : QFileInfo(imagePath_).fileName();
+    setWindowTitle(QStringLiteral("%1 — %2").arg(document, name));
+}
+
 void Window::setImage(QImage image)
 {
     cropAspect_.reset();
@@ -1063,13 +1072,11 @@ void Window::setImage(QImage image)
     preciseImageSize_.reset();
     fittedToPage_ = false;
     preview_->setReference(std::nullopt);
+    updateWindowTitle();
     if (image_.isNull()) {
-        setWindowTitle(QStringLiteral("Pasiu"));
         updateLayout();
         return;
     }
-    setWindowTitle(QStringLiteral("%1 — Pasiu").arg(imagePath_.isEmpty() ? text("Scan")
-                                                                        : QFileInfo(imagePath_).fileName()));
     const QSignalBlocker widthBlock(width_);
     const QSignalBlocker heightBlock(height_);
     const QSignalBlocker leftBlock(left_);
@@ -1992,7 +1999,7 @@ void Window::idle(const QString &message)
 void Window::reportError(const QString &message)
 {
     idle(text("The operation failed."));
-    showMessage(*this, theme_, QStringLiteral("Pasiu"), message);
+    showMessage(*this, theme_, QApplication::applicationDisplayName(), message);
 }
 
 } // namespace pasiu

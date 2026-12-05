@@ -144,6 +144,7 @@ private slots:
 void PasiuTests::initTestCase()
 {
     QCoreApplication::setOrganizationName(QStringLiteral("PasiuTests"));
+    QApplication::setApplicationDisplayName(QStringLiteral("PASIU"));
 }
 
 void PasiuTests::layoutAndOverlap()
@@ -558,7 +559,9 @@ void PasiuTests::editorHistory()
     undo->trigger();
     undo->trigger();
     QVERIFY(!rotate->isEnabled() && !undo->isEnabled());
+    QCOMPARE(window.windowTitle(), QStringLiteral("PASIU"));
     redo->trigger();
+    QCOMPARE(window.windowTitle(), QStringLiteral("source.png — PASIU"));
     QVERIFY(rotate->isEnabled());
 
     window.openImages({file, file});

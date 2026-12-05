@@ -5,7 +5,6 @@
 #include <QCheckBox>
 #include <QComboBox>
 #include <QDoubleSpinBox>
-#include <QFileInfo>
 #include <QKeyEvent>
 #include <QLineEdit>
 #include <QTabWidget>
@@ -150,8 +149,7 @@ void Window::stepHistory(bool redo)
         grayCollageThumbnails_.clear();
         preview_->setReferenceSource(image_);
         updatePhotoList();
-        setWindowTitle(image_.isNull() ? QStringLiteral("Pasiu") : QStringLiteral("%1 — Pasiu")
-            .arg(imagePath_.isEmpty() ? text("Scan") : QFileInfo(imagePath_).fileName()));
+        updateWindowTitle();
     }
     layout_.cropPosition = state.cropPosition;
     layout_.cropZoom = state.cropZoom;

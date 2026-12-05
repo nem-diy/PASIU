@@ -3,7 +3,7 @@
 <plist version="1.0"><dict>
   <key>CFBundleExecutable</key><string>Pasiu</string>
   <key>CFBundleIdentifier</key><string>org.pasiu.Pasiu</string>
-  <key>CFBundleName</key><string>Pasiu</string>
+  <key>CFBundleName</key><string>PASIU</string>
   <key>CFBundleDevelopmentRegion</key><string>en</string>
   <key>CFBundleLocalizations</key><array><string>en</string><string>pl</string></array>
   <key>CFBundleIconFile</key><string>Pasiu.icns</string>
