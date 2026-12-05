@@ -564,6 +564,7 @@ QWidget *Window::editorPanel()
     width_->setValue(layout_.imageMm.width());
     height_->setValue(layout_.imageMm.height());
     left_ = millimeterBox();
+    left_->setObjectName(QStringLiteral("photoOffsetX"));
     top_ = millimeterBox();
     keepRatio_ = new QCheckBox;
     keepRatio_->setChecked(true);
@@ -577,6 +578,7 @@ QWidget *Window::editorPanel()
     fit_ = new QPushButton;
     fit_->setObjectName(QStringLiteral("fitToSheet"));
     center_ = new QPushButton;
+    center_->setObjectName(QStringLiteral("centerPhoto"));
     referenceButton_ = new QPushButton;
     referenceButton_->setObjectName(QStringLiteral("scaleReference"));
     referenceHint_ = label();
@@ -610,7 +612,7 @@ QWidget *Window::editorPanel()
     localize(showDimensions_, &QCheckBox::setText, "Show dimension lines");
     localize(showReference_, &QCheckBox::setText, "Show reference on preview");
     localize(fit_, &QPushButton::setText, "Fit to sheet");
-    localize(center_, &QPushButton::setText, "Center on sheet");
+    center_->setText(text("Center on sheet"));
     localize(positionToggle_, &QToolButton::setText, "Position and offsets");
     addLocalizedRow(imageForm, "&Width", width_);
     addLocalizedRow(imageForm, "&Height", height_);
@@ -1330,14 +1332,14 @@ void Window::fitImage()
 
 void Window::centerImage()
 {
-    const QSizeF remaining = layout_.printableOnSheet().size() - layout_.imageMm.size();
-    if (image_.isNull() || lockPosition_->isChecked() || remaining.width() < 0 || remaining.height() < 0) {
+    const auto position = layout_.centeredPhotoPosition();
+    if (!position || image_.isNull() || lockPosition_->isChecked()) {
         return;
     }
     const QSignalBlocker leftBlock(left_);
     const QSignalBlocker topBlock(top_);
-    left_->setValue(remaining.width() / 2);
-    top_->setValue(remaining.height() / 2);
+    left_->setValue(position->x());
+    top_->setValue(position->y());
     updateLayout();
 }
 
@@ -1603,9 +1605,12 @@ void Window::updateActions()
     referenceButton_->setEnabled(hasImage && !busy_);
     editReference_->setEnabled(reference_.has_value() && !busy_);
     clearReference_->setEnabled(reference_.has_value());
-    const auto printable = layout_.printableOnSheet().size();
-    center_->setEnabled(hasImage && !lockPosition_->isChecked() && layout_.imageMm.width() <= printable.width()
-                        && layout_.imageMm.height() <= printable.height());
+    const QString centerText = layout_.poster ? text("Center across sheets") : text("Center on sheet");
+    if (center_->text() != centerText) {
+        center_->setText(centerText);
+        alignPhotoButtons();
+    }
+    center_->setEnabled(hasImage && !lockPosition_->isChecked() && layout_.centeredPhotoPosition().has_value());
     left_->setEnabled(hasImage && !lockPosition_->isChecked());
     top_->setEnabled(hasImage && !lockPosition_->isChecked());
     width_->setEnabled(hasImage && !reference_);

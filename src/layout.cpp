@@ -25,6 +25,13 @@ int tilesFor(double extent, double printable, double step)
     return 1 + int(std::ceil((extent - printable) / step - 1e-9));
 }
 
+QSize sheetGrid(QPointF extent, QSizeF area, double overlapPercent)
+{
+    const double fraction = 1.0 - overlapPercent / 100.0;
+    return {tilesFor(extent.x(), area.width(), area.width() * fraction),
+            tilesFor(extent.y(), area.height(), area.height() * fraction)};
+}
+
 QSize pagePixels(const Layout &layout)
 {
     return QSize(qRound(layout.paperMm.width() * layout.dpi / 25.4),
@@ -239,9 +246,27 @@ QSize Layout::grid() const
     if (!poster || area.width() < 1 || area.height() < 1) {
         return {1, 1};
     }
-    const double fraction = 1.0 - overlapPercent / 100.0;
-    return {tilesFor(imageMm.right(), area.width(), area.width() * fraction),
-            tilesFor(imageMm.bottom(), area.height(), area.height() * fraction)};
+    return sheetGrid(imageMm.bottomRight(), area, overlapPercent);
+}
+
+std::optional<QPointF> Layout::centeredPhotoPosition() const
+{
+    const QSizeF area = printableOnSheet().size();
+    if (collage.enabled || imageMm.isEmpty() || area.width() < 1 || area.height() < 1) {
+        return std::nullopt;
+    }
+    // ignore old offsets so empty sheets do not affect centering
+    const QPointF extent(imageMm.width(), imageMm.height());
+    const QSize sheets = poster ? sheetGrid(extent, area, overlapPercent) : QSize(1, 1);
+    if (qint64(sheets.width()) * sheets.height() > MaxSheets) {
+        return std::nullopt;
+    }
+    const QPointF end = printableAt(sheets.width() - 1, sheets.height() - 1).bottomRight();
+    const QPointF remaining = end - extent;
+    if (remaining.x() < -1e-6 || remaining.y() < -1e-6) {
+        return std::nullopt;
+    }
+    return QPointF(std::max(0.0, remaining.x()) / 2, std::max(0.0, remaining.y()) / 2);
 }
 
 QRectF Layout::printableAt(int column, int row) const

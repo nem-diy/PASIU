@@ -112,6 +112,8 @@ class PasiuTests : public QObject
 private slots:
     void initTestCase();
     void layoutAndOverlap();
+    void centerTiledPhoto();
+    void centerPosterWorkflow();
     void scaleFromLineAndSquare();
     void imageAndPdfExport();
     void posterFilesAndArchives();
@@ -163,6 +165,63 @@ void PasiuTests::layoutAndOverlap()
     layout.imageMm = {0, 0, 5000, 5000};
     QVERIFY(qint64(layout.grid().width()) * layout.grid().height() > MaxSheets);
     QVERIFY(!layout.validate(photo()).isEmpty());
+}
+
+void PasiuTests::centerTiledPhoto()
+{
+    Layout layout;
+    layout.paperMm = {210, 297};
+    layout.marginsMm = {3, 3, 3, 3};
+    layout.imageMm = {47.56, 60.93, 300, 399.95};
+    QVERIFY(!layout.centeredPhotoPosition());
+    layout.poster = true;
+    QCOMPARE(layout.grid(), QSize(2, 2));
+    const auto center = layout.centeredPhotoPosition();
+    QVERIFY(center);
+    QVERIFY(qAbs(center->x() - 43.8) < 1e-8);
+    QVERIFY(qAbs(center->y() - 76.475) < 1e-8);
+    layout.imageMm.moveTopLeft(*center);
+    QCOMPARE(layout.grid(), QSize(2, 2));
+    QCOMPARE(layout.centeredPhotoPosition(), center);
+    layout.imageMm.moveTopLeft({500, 500});
+    QCOMPARE(layout.centeredPhotoPosition(), center);
+    layout.overlapPercent = 0;
+    layout.imageMm.setSize({300, 100});
+    QCOMPARE(*layout.centeredPhotoPosition(), QPointF(54, 95.5));
+    layout.poster = false;
+    layout.imageMm.setSize({100, 100});
+    QCOMPARE(*layout.centeredPhotoPosition(), QPointF(52, 95.5));
+}
+
+void PasiuTests::centerPosterWorkflow()
+{
+    QTemporaryDir directory;
+    QVERIFY(directory.isValid());
+    QSettings::setDefaultFormat(QSettings::IniFormat);
+    QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, directory.path());
+    Language language(false);
+    Window window(language);
+    const QString file = directory.filePath(QStringLiteral("photo.png"));
+    QVERIFY(photo().save(file));
+    window.openImage(file);
+    auto *center = window.findChild<QPushButton *>(QStringLiteral("centerPhoto"));
+    auto *poster = window.findChild<QCheckBox *>(QStringLiteral("poster"));
+    auto *width = window.findChild<QDoubleSpinBox *>(QStringLiteral("imageWidth"));
+    auto *left = window.findChild<QDoubleSpinBox *>(QStringLiteral("photoOffsetX"));
+    QVERIFY(center && poster && width && left);
+    width->setValue(300);
+    QCOMPARE(center->text(), QStringLiteral("Center on sheet"));
+    QVERIFY(!center->isEnabled());
+    poster->setChecked(true);
+    QCOMPARE(center->text(), QStringLiteral("Center across sheets"));
+    QVERIFY(center->isEnabled());
+    center->click();
+    QCOMPARE(left->value(), 40.0);
+    QCOMPARE(width->value(), 300.0);
+    action(window.findChildren<QAction *>(), QStringLiteral("Undo"))->trigger();
+    QCOMPARE(left->value(), 0.0);
+    poster->setChecked(false);
+    QCOMPARE(center->text(), QStringLiteral("Center on sheet"));
 }
 
 void PasiuTests::scaleFromLineAndSquare()

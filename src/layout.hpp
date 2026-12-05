@@ -47,6 +47,7 @@ struct Layout
 
     QRectF printableOnSheet() const;
     QSize grid() const;
+    std::optional<QPointF> centeredPhotoPosition() const;
     QRectF printableAt(int column, int row) const;
     QRectF sheetAt(int column, int row) const;
     QString validate(const QImage &image) const;
