@@ -7,6 +7,11 @@ With PASIU, you can:
 - Scale a photo relative to a known measurement. Draw a line between two points in the photo and enter their real-world distance in millimeters or centimeters to set the print scale.
 - Crop and rotate photos, arrange them in a collage, or split a poster across sheets with adjustable overlap.
 - Scan directly into the editor, print the layout, or export it as PDF, PNG or JPEG.
+- And much more.
+
+## Demo
+
+https://github.com/user-attachments/assets/91b16d84-ce26-48a8-b05c-e54b9fa4d94f
 
 ## Maintenance
 
