@@ -561,7 +561,7 @@ void PasiuTests::editorHistory()
     QVERIFY(!rotate->isEnabled() && !undo->isEnabled());
     QCOMPARE(window.windowTitle(), QStringLiteral("PASIU"));
     redo->trigger();
-    QCOMPARE(window.windowTitle(), QStringLiteral("source.png — PASIU"));
+    QCOMPARE(window.windowTitle(), QStringLiteral("source.png - PASIU"));
     QVERIFY(rotate->isEnabled());
 
     window.openImages({file, file});

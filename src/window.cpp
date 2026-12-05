@@ -1055,7 +1055,7 @@ void Window::updateWindowTitle()
         return;
     }
     const QString document = imagePath_.isEmpty() ? text("Scan") : QFileInfo(imagePath_).fileName();
-    setWindowTitle(QStringLiteral("%1 — %2").arg(document, name));
+    setWindowTitle(QStringLiteral("%1 - %2").arg(document, name));
 }
 
 void Window::setImage(QImage image)
