@@ -1,5 +1,5 @@
 Name:           pasiu
-Version:        0.9.0
+Version:        @VERSION@
 Release:        1%{?dist}
 Summary:        Photo layout, poster printing and scanning
 License:        LicenseRef-Pasiu AND LGPL-3.0-or-later
@@ -51,6 +51,9 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/pasiu.desktop
 %{_datadir}/pasiu
 
 %changelog
+* Sat Dec 05 2026 Pasiu - 0.9.1-1
+- Center posters across printable sheets and use the project version for RPM builds.
+
 * Fri Dec 04 2026 Pasiu - 0.9.0-1
 - Add adjustable cropping and undo and redo for photo and layout edits.
 

@@ -1,4 +1,5 @@
 import json
+import re
 from pathlib import Path
 import runpy
 import subprocess
@@ -35,6 +36,12 @@ class ReleaseTests(unittest.TestCase):
                 files[0].unlink()
                 with self.assertRaises(RuntimeError):
                     BUILD['release_files'](path, target)
+
+    def test_rpm_version_comes_from_project(self):
+        template = (ROOT / 'packaging/pasiu.spec.in').read_text()
+        version = re.search(r'^Version:\s+(\S+)$', template, re.MULTILINE)
+        self.assertIsNotNone(version)
+        self.assertEqual(version.group(1), '@VERSION@')
 
     def test_invalid_target_preserves_releases(self):
         with tempfile.TemporaryDirectory() as folder:

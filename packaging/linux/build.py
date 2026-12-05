@@ -76,7 +76,10 @@ def rpm(target, work, stage, jobs):
             "--define", f"_smp_build_ncpus {jobs}", "--define", "debug_package %{nil}"]
     if target == "opensuse":
         args += ["--define", "dist .tw"]
-    run(*args, ROOT / "packaging/pasiu.spec")
+    spec = top / "SPECS/pasiu.spec"
+    template = (ROOT / "packaging/pasiu.spec.in").read_text()
+    spec.write_text(template.replace("@VERSION@", VERSION))
+    run(*args, spec)
     candidates = sorted((top / "RPMS").glob(f"*/pasiu-{VERSION}-*.rpm"))
     if len(candidates) != 1:
         raise RuntimeError(f"Expected one Pasiu RPM in {top}/RPMS, found {candidates}")
