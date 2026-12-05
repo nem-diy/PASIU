@@ -1,0 +1,28 @@
+pkgname=pasiu
+pkgver=@VERSION@
+pkgrel=1
+pkgdesc='Photo layout editor for printing and scanning'
+arch=('x86_64' 'aarch64')
+license=('LicenseRef-Pasiu' 'LGPL-3.0-or-later')
+depends=('qt6-base' 'qt6-svg' 'qt6-imageformats')
+optdepends=('sane: system scanner drivers' 'qt6-translations: translated Qt dialogs')
+makedepends=('cmake' 'ninja')
+checkdepends=('python')
+source=("pasiu-${pkgver}.tar.gz")
+sha256sums=('@SHA256@')
+options=('!debug')
+
+build() {
+    cmake -S "$srcdir/$pkgname-$pkgver" -B "$srcdir/build" -G Ninja \
+        -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr -DBUILD_TESTING=ON
+    cmake --build "$srcdir/build"
+}
+
+check() {
+    ctest --test-dir "$srcdir/build" --output-on-failure
+}
+
+package() {
+    DESTDIR="$pkgdir" cmake --install "$srcdir/build"
+    install -Dm644 "$srcdir/$pkgname-$pkgver/assets/breeze-icons/COPYING-ICONS" "$pkgdir/usr/share/licenses/$pkgname/COPYING-ICONS"
+}

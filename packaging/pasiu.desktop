@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Pasiu
+GenericName=Photo layout for printing and scanning
+GenericName[pl]=Druk zdjęć na wymiar i skanowanie
+Comment=Prepare photos and posters for printing
+Comment[pl]=Przygotuj zdjęcia i plakaty do wydruku
+Exec=pasiu %F
+Icon=pasiu
+Terminal=false
+Categories=Graphics;Photography;Scanning;
+MimeType=image/jpeg;image/png;

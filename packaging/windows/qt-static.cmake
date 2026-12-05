@@ -1,0 +1,15 @@
+set(BUILD_SHARED_LIBS OFF CACHE BOOL "")
+set(CMAKE_BUILD_TYPE Release CACHE STRING "")
+set(QT_BUILD_EXAMPLES OFF CACHE BOOL "")
+set(QT_BUILD_TESTS OFF CACHE BOOL "")
+set(QT_BUILD_BENCHMARKS OFF CACHE BOOL "")
+set(FEATURE_static_runtime ON CACHE BOOL "")
+set(FEATURE_schannel ON CACHE BOOL "")
+set(INPUT_openssl no CACHE STRING "")
+set(FEATURE_opengl ON CACHE BOOL "")
+set(INPUT_opengl desktop CACHE STRING "")
+foreach(feature IN ITEMS system_zlib system_pcre2 system_freetype system_harfbuzz
+        system_png system_jpeg system_doubleconversion system_libb2 system_tiff
+        system_webp dbus icu sql zstd brotli vulkan)
+    set(FEATURE_${feature} OFF CACHE BOOL "")
+endforeach()

@@ -1,0 +1,17 @@
+#!/bin/sh
+set -eu
+
+appdir=${APPDIR:-$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)}
+export PASIU_HOST_LD_LIBRARY_PATH="${LD_LIBRARY_PATH:-}"
+export LD_LIBRARY_PATH="$appdir/usr/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export XDG_DATA_DIRS="$appdir/usr/share:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
+unset QT_PLUGIN_PATH QT_QPA_PLATFORM_PLUGIN_PATH
+
+# use the portal for the system file chooser
+if [ -z "${QT_QPA_PLATFORMTHEME:-}" ] && [ -f "$appdir/usr/lib/qt6/plugins/platformthemes/libqxdgdesktopportal.so" ]; then
+    case ":${XDG_CURRENT_DESKTOP:-}:" in
+        *:KDE:*|*:Plasma:*) export QT_QPA_PLATFORMTHEME=xdgdesktopportal ;;
+    esac
+fi
+
+exec "$appdir/usr/bin/pasiu" "$@"

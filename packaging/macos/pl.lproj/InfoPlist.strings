@@ -1,0 +1,3 @@
+"NSLocalNetworkUsageDescription" = "Pasiu wyszukuje drukarki i skanery w sieci lokalnej i łączy się z wybranym urządzeniem.";
+"NSUSBUsageDescription" = "Pasiu wyszukuje drukarki USB i pobiera obrazy z wybranego skanera.";
+"NSCameraUsageDescription" = "Pasiu korzysta z Pobieracza obrazów, aby odebrać obraz z wybranego skanera.";

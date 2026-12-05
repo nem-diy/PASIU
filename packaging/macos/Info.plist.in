@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>CFBundleExecutable</key><string>Pasiu</string>
+  <key>CFBundleIdentifier</key><string>org.pasiu.Pasiu</string>
+  <key>CFBundleName</key><string>Pasiu</string>
+  <key>CFBundleDevelopmentRegion</key><string>en</string>
+  <key>CFBundleLocalizations</key><array><string>en</string><string>pl</string></array>
+  <key>CFBundleIconFile</key><string>Pasiu.icns</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleShortVersionString</key><string>${PROJECT_VERSION}</string>
+  <key>CFBundleVersion</key><string>${PROJECT_VERSION}</string>
+  <key>LSMinimumSystemVersion</key><string>${CMAKE_OSX_DEPLOYMENT_TARGET}</string>
+  <key>NSHighResolutionCapable</key><true/>
+  <key>NSLocalNetworkUsageDescription</key><string>Pasiu finds and connects to printers and scanners on your local network.</string>
+  <key>NSUSBUsageDescription</key><string>Pasiu finds USB printers and imports scans from devices you select.</string>
+  <key>NSCameraUsageDescription</key><string>Pasiu uses Image Capture to receive images from the scanner you select.</string>
+  <key>NSBonjourServices</key><array><string>_ipp._tcp</string><string>_ipps._tcp</string><string>_printer._tcp</string><string>_pdl-datastream._tcp</string><string>_uscan._tcp</string><string>_uscans._tcp</string></array>
+  <key>CFBundleDocumentTypes</key><array><dict>
+    <key>CFBundleTypeName</key><string>Photo</string>
+    <key>CFBundleTypeRole</key><string>Viewer</string>
+    <key>LSHandlerRank</key><string>Alternate</string>
+    <key>LSItemContentTypes</key><array><string>public.jpeg</string><string>public.png</string><string>public.tiff</string><string>com.microsoft.bmp</string><string>org.webmproject.webp</string></array>
+  </dict></array>
+</dict></plist>
