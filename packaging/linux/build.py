@@ -106,6 +106,11 @@ def archlinux(work, stage, jobs):
     return packages
 
 
+def release_filename(filename, version):
+    # keep the native revision in package metadata and omit it from the download name
+    return re.sub(rf"^(pasiu[-_]{re.escape(version)})-[0-9]+(?=[.~-])", r"\1", filename)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("target", choices=["debian", "ubuntu", "fedora", "opensuse", "arch", "appimage"])
@@ -136,8 +141,9 @@ def main():
             run(app, "--version", env=dict(os.environ, APPIMAGE_EXTRACT_AND_RUN="1", QT_QPA_PLATFORM="offscreen"))
             artifacts = [app]
         for artifact in artifacts:
-            artifact.replace(output / artifact.name)
-            print(output / artifact.name)
+            destination = output / release_filename(artifact.name, VERSION)
+            artifact.replace(destination)
+            print(destination)
 
 
 if __name__ == "__main__":

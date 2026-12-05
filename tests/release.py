@@ -17,9 +17,9 @@ class ReleaseTests(unittest.TestCase):
         expected = {
             'windows': ['Pasiu-{}-Windows-x64.exe', 'Pasiu-{}-Windows-x64-Setup.exe'],
             'macos': ['Pasiu-{}-macOS-universal.zip', 'Pasiu-{}-macOS-universal.pkg'],
-            'arch': ['pasiu-{}-1-x86_64.pkg.tar.zst'], 'nix': ['pasiu-{}-x86_64-linux.nix-export.gz'],
-            'fedora': ['pasiu-{}-1.fc44.x86_64.rpm'], 'opensuse': ['pasiu-{}-1.tw.x86_64.rpm'],
-            'ubuntu': ['pasiu_{}-1~ubuntu24.04_amd64.deb'], 'debian': ['pasiu_{}-1~debian13_amd64.deb'],
+            'arch': ['pasiu-{}-x86_64.pkg.tar.zst'], 'nix': ['pasiu-{}-x86_64-linux.nix-export.gz'],
+            'fedora': ['pasiu-{}.fc44.x86_64.rpm'], 'opensuse': ['pasiu-{}.tw.x86_64.rpm'],
+            'ubuntu': ['pasiu_{}~ubuntu24.04_amd64.deb'], 'debian': ['pasiu_{}~debian13_amd64.deb'],
             'appimage': ['Pasiu-{}-x86_64.AppImage'],
         }
         self.assertEqual(set(expected), set(BUILD['TARGETS']))
@@ -36,6 +36,20 @@ class ReleaseTests(unittest.TestCase):
                 files[0].unlink()
                 with self.assertRaises(RuntimeError):
                     BUILD['release_files'](path, target)
+
+    def test_download_names_omit_only_the_package_revision(self):
+        rename = runpy.run_path(str(ROOT / 'packaging/linux/build.py'))['release_filename']
+        for original, expected in [
+            ('pasiu-1.0-1.fc44.x86_64.rpm', 'pasiu-1.0.fc44.x86_64.rpm'),
+            ('pasiu-1.0-2.tw.x86_64.rpm', 'pasiu-1.0.tw.x86_64.rpm'),
+            ('pasiu_1.0-1~debian13_amd64.deb', 'pasiu_1.0~debian13_amd64.deb'),
+            ('pasiu_1.0-1~ubuntu24.04_amd64.deb', 'pasiu_1.0~ubuntu24.04_amd64.deb'),
+            ('pasiu-1.0-1-aarch64.pkg.tar.zst', 'pasiu-1.0-aarch64.pkg.tar.zst'),
+            ('Pasiu-1.0-x86_64.AppImage', 'Pasiu-1.0-x86_64.AppImage'),
+        ]:
+            with self.subTest(original=original):
+                self.assertEqual(rename(original, '1.0'), expected)
+                self.assertEqual(rename(expected, '1.0'), expected)
 
     def test_rpm_version_comes_from_project(self):
         template = (ROOT / 'packaging/pasiu.spec.in').read_text()
