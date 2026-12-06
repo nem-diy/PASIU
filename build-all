@@ -16,7 +16,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parent
 VERSION = re.search(r"project\(pasiu VERSION ([\d.]+)", (ROOT / "CMakeLists.txt").read_text()).group(1)
-TARGETS = ("windows", "macos", "fedora", "ubuntu", "debian", "arch", "opensuse", "nix", "appimage")
+TARGETS = ("windows", "macos", "fedora", "ubuntu", "debian", "arch", "opensuse", "leap", "nix", "appimage")
 PACKAGES = {
     "windows": ("PASIU-{v}-Windows-x64.exe", "PASIU-{v}-Windows-x64-Setup.exe"),
     "macos": ("PASIU-{v}-macOS-universal.zip", "PASIU-{v}-macOS-universal.pkg"),
@@ -25,14 +25,17 @@ PACKAGES = {
     "debian": ("pasiu-{v}-debian*-*.deb",),
     "arch": ("pasiu-{v}-[a-z]*.pkg.tar.zst",),
     "opensuse": ("pasiu-{v}-tw-*.rpm",),
+    "leap": ("pasiu-{v}-leap16.0-*.rpm",),
     "nix": ("pasiu-{v}-*-linux.nix-export.gz",),
     "appimage": ("PASIU-{v}-*.AppImage",),
 }
+SUSE_PREPARE = "zypper -n --gpg-auto-import-keys refresh && zypper -n install -y --no-recommends gcc-c++ cmake ninja qt6-base-devel qt6-svg-devel qt6-imageformats python3 rpm-build desktop-file-utils tar gzip"
 BUILDERS = {
     "debian": ("docker.io/library/debian:13-slim", "apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends build-essential qt6-base-dev qt6-svg-dev qt6-svg-plugins qt6-qpa-plugins qt6-image-formats-plugins cmake ninja-build python3 dpkg-dev desktop-file-utils"),
     "ubuntu": ("docker.io/library/ubuntu:24.04", "apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends build-essential qt6-base-dev qt6-svg-dev qt6-qpa-plugins qt6-image-formats-plugins cmake ninja-build python3 dpkg-dev desktop-file-utils"),
     "arch": ("docker.io/library/archlinux:base-devel", "pacman -Syu --noconfirm --needed qt6-base qt6-svg qt6-imageformats cmake ninja python && useradd --create-home builder"),
-    "opensuse": ("registry.opensuse.org/opensuse/tumbleweed:latest", "zypper -n --gpg-auto-import-keys refresh && zypper -n install -y --no-recommends gcc-c++ cmake ninja qt6-base-devel qt6-svg-devel qt6-imageformats python3 rpm-build desktop-file-utils tar gzip"),
+    "opensuse": ("registry.opensuse.org/opensuse/tumbleweed:latest", SUSE_PREPARE),
+    "leap": ("registry.opensuse.org/opensuse/leap:16.0", SUSE_PREPARE),
     "fedora": ("registry.fedoraproject.org/fedora:44", "dnf -y install gcc-c++ cmake ninja-build qt6-qtbase-devel qt6-qtsvg qt6-qtimageformats python3 rpm-build desktop-file-utils tar gzip"),
     "nix": ("docker.io/nixos/nix:2.36.0", ""),
 }
@@ -101,7 +104,10 @@ def linux_job(target, settings, work, output, jobs):
                 key, value = line.split("=", 1)
                 info[key] = value.strip('"')
     native = {"fedora": "fedora", "ubuntu": "ubuntu", "debian": "debian", "arch": "arch", "opensuse": "opensuse-tumbleweed"}
-    if target == "appimage" or (info.get("ID") == native.get(target) and target != "nix" and not (target == "arch" and os.getuid() == 0)):
+    if info.get("VERSION_ID") == "16.0":
+        native["leap"] = "opensuse-leap"
+    on_target = target in native and info.get("ID") == native[target]
+    if target == "appimage" or (on_target and not (target == "arch" and os.getuid() == 0)):
         if sys.platform != "linux":
             raise ValueError("Use a Linux builder for AppImage")
         env = path_env(settings)

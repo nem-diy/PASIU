@@ -76,6 +76,8 @@ def rpm(target, work, stage, jobs):
             "--define", f"_smp_build_ncpus {jobs}", "--define", "debug_package %{nil}"]
     if target == "opensuse":
         args += ["--define", "dist .tw"]
+    elif target == "leap":
+        args += ["--define", "dist .leap16.0"]
     spec = top / "SPECS/pasiu.spec"
     template = (ROOT / "packaging/pasiu.spec.in").read_text()
     spec.write_text(template.replace("@VERSION@", VERSION))
@@ -108,7 +110,7 @@ def archlinux(work, stage, jobs):
 
 def release_filename(filename, version):
     prefix = rf"pasiu-{re.escape(version)}"
-    rpm = re.fullmatch(prefix + r"-[0-9]+\.([^.]+)\.([^.]+)\.rpm", filename)
+    rpm = re.fullmatch(prefix + r"-[0-9]+\.(.+)\.([^.]+)\.rpm", filename)
     if rpm:
         distro, arch = rpm.groups()
         return f"pasiu-{version}-{distro}-{arch}.rpm"
@@ -121,7 +123,7 @@ def release_filename(filename, version):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("target", choices=["debian", "ubuntu", "fedora", "opensuse", "arch", "appimage"])
+    parser.add_argument("target", choices=["debian", "ubuntu", "fedora", "opensuse", "leap", "arch", "appimage"])
     parser.add_argument("--work", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--jobs", default=str(min(8, os.cpu_count() or 1)))
@@ -131,14 +133,16 @@ def main():
     output.mkdir(parents=True, exist_ok=True)
     info = dict(line.rstrip().split("=", 1) for line in Path("/etc/os-release").read_text().splitlines() if "=" in line) if Path("/etc/os-release").exists() else {}
     info = {k: v.strip('"') for k, v in info.items()}
-    systems = {"debian": "debian", "ubuntu": "ubuntu", "arch": "arch", "fedora": "fedora", "opensuse": "opensuse-tumbleweed"}
+    systems = {"debian": "debian", "ubuntu": "ubuntu", "arch": "arch", "fedora": "fedora", "opensuse": "opensuse-tumbleweed", "leap": "opensuse-leap"}
     if args.target in systems and info.get("ID") != systems[args.target]:
         parser.error(f"{args.target} must be built in a {systems[args.target]} environment")
+    if args.target == "leap" and info.get("VERSION_ID") != "16.0":
+        parser.error("leap requires openSUSE Leap 16.0")
     with tempfile.TemporaryDirectory(dir=output) as directory:
         stage = Path(directory)
         if args.target in ("debian", "ubuntu"):
             artifacts = debian(args.target, work, stage, args.jobs, info)
-        elif args.target in ("fedora", "opensuse"):
+        elif args.target in ("fedora", "opensuse", "leap"):
             artifacts = rpm(args.target, work, stage, args.jobs)
         elif args.target == "arch":
             artifacts = archlinux(work, stage, args.jobs)
