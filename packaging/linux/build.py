@@ -107,8 +107,16 @@ def archlinux(work, stage, jobs):
 
 
 def release_filename(filename, version):
-    # keep the native revision in package metadata and omit it from the download name
-    return re.sub(rf"^(pasiu[-_]{re.escape(version)})-[0-9]+(?=[.~-])", r"\1", filename)
+    prefix = rf"pasiu-{re.escape(version)}"
+    rpm = re.fullmatch(prefix + r"-[0-9]+\.([^.]+)\.([^.]+)\.rpm", filename)
+    if rpm:
+        distro, arch = rpm.groups()
+        return f"pasiu-{version}-{distro}-{arch}.rpm"
+    deb = re.fullmatch(rf"pasiu_{re.escape(version)}-[0-9]+~([^_]+)_([^_]+)\.deb", filename)
+    if deb:
+        distro, arch = deb.groups()
+        return f"pasiu-{version}-{distro}-{arch}.deb"
+    return re.sub(rf"^({prefix})-[0-9]+-(?=[^.]+\.pkg\.tar\.zst$)", r"\1-", filename)
 
 
 def main():
