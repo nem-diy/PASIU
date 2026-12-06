@@ -15,13 +15,13 @@ VERSION = BUILD['VERSION']
 class ReleaseTests(unittest.TestCase):
     def test_platform_files(self):
         expected = {
-            'windows': ['PASIU-{}-Windows-x64.exe', 'PASIU-{}-Windows-x64-Setup.exe'],
-            'macos': ['PASIU-{}-macOS-universal.zip', 'PASIU-{}-macOS-universal.pkg'],
-            'arch': ['PASIU-{}-x86_64.pkg.tar.zst'], 'nix': ['PASIU-{}-x86_64-linux.nix-export.gz'],
-            'fedora': ['PASIU-{}-fc44-x86_64.rpm'], 'opensuse': ['PASIU-{}-tw-x86_64.rpm'],
-            'ubuntu': ['PASIU-{}-ubuntu24.04-amd64.deb'], 'debian': ['PASIU-{}-debian13-amd64.deb'],
-            'leap': ['PASIU-{}-leap16.0-x86_64.rpm'],
-            'appimage': ['PASIU-{}-x86_64.AppImage'],
+            'windows': ['PASIU.{}.Windows.x64.exe', 'PASIU.{}.Windows.x64.Setup.exe'],
+            'macos': ['PASIU.{}.macOS.universal.zip', 'PASIU.{}.macOS.universal.pkg'],
+            'arch': ['PASIU.{}.x86_64.pkg.tar.zst'], 'nix': ['PASIU.{}.x86_64.linux.nix-export.gz'],
+            'fedora': ['PASIU.{}.fc44.x86_64.rpm'], 'opensuse': ['PASIU.{}.tw.x86_64.rpm'],
+            'ubuntu': ['PASIU.{}.ubuntu24.04.amd64.deb'], 'debian': ['PASIU.{}.debian13.amd64.deb'],
+            'leap': ['PASIU.{}.leap16.0.x86_64.rpm'],
+            'appimage': ['PASIU.{}.x86_64.AppImage'],
         }
         self.assertEqual(set(expected), set(BUILD['TARGETS']))
         for target, patterns in expected.items():
@@ -38,16 +38,16 @@ class ReleaseTests(unittest.TestCase):
                 with self.assertRaises(RuntimeError):
                     BUILD['release_files'](path, target)
 
-    def test_download_names_use_hyphens_and_omit_the_package_revision(self):
+    def test_download_names_use_dots_and_omit_the_package_revision(self):
         rename = runpy.run_path(str(ROOT / 'packaging/linux/build.py'))['release_filename']
         for original, expected in [
-            ('pasiu-1.0-1.fc44.x86_64.rpm', 'PASIU-1.0-fc44-x86_64.rpm'),
-            ('pasiu-1.0-1.leap16.0.x86_64.rpm', 'PASIU-1.0-leap16.0-x86_64.rpm'),
-            ('pasiu-1.0-2.tw.x86_64.rpm', 'PASIU-1.0-tw-x86_64.rpm'),
-            ('pasiu_1.0-1~debian13_amd64.deb', 'PASIU-1.0-debian13-amd64.deb'),
-            ('pasiu_1.0-1~ubuntu24.04_amd64.deb', 'PASIU-1.0-ubuntu24.04-amd64.deb'),
-            ('pasiu-1.0-1-aarch64.pkg.tar.zst', 'PASIU-1.0-aarch64.pkg.tar.zst'),
-            ('PASIU-1.0-x86_64.AppImage', 'PASIU-1.0-x86_64.AppImage'),
+            ('pasiu-1.0-1.fc44.x86_64.rpm', 'PASIU.1.0.fc44.x86_64.rpm'),
+            ('pasiu-1.0-1.leap16.0.x86_64.rpm', 'PASIU.1.0.leap16.0.x86_64.rpm'),
+            ('pasiu-1.0-2.tw.x86_64.rpm', 'PASIU.1.0.tw.x86_64.rpm'),
+            ('pasiu_1.0-1~debian13_amd64.deb', 'PASIU.1.0.debian13.amd64.deb'),
+            ('pasiu_1.0-1~ubuntu24.04_amd64.deb', 'PASIU.1.0.ubuntu24.04.amd64.deb'),
+            ('pasiu-1.0-1-aarch64.pkg.tar.zst', 'PASIU.1.0.aarch64.pkg.tar.zst'),
+            ('PASIU.1.0.x86_64.AppImage', 'PASIU.1.0.x86_64.AppImage'),
         ]:
             with self.subTest(original=original):
                 self.assertEqual(rename(original, '1.0'), expected)

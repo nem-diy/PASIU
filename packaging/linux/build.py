@@ -113,12 +113,12 @@ def release_filename(filename, version):
     rpm = re.fullmatch(prefix + r"-[0-9]+\.(.+)\.([^.]+)\.rpm", filename)
     if rpm:
         distro, arch = rpm.groups()
-        return f"PASIU-{version}-{distro}-{arch}.rpm"
+        return f"PASIU.{version}.{distro}.{arch}.rpm"
     deb = re.fullmatch(rf"pasiu_{re.escape(version)}-[0-9]+~([^_]+)_([^_]+)\.deb", filename)
     if deb:
         distro, arch = deb.groups()
-        return f"PASIU-{version}-{distro}-{arch}.deb"
-    return re.sub(rf"^{prefix}-[0-9]+-(?=[^.]+\.pkg\.tar\.zst$)", f"PASIU-{version}-", filename)
+        return f"PASIU.{version}.{distro}.{arch}.deb"
+    return re.sub(rf"^{prefix}-[0-9]+-(?=[^.]+\.pkg\.tar\.zst$)", f"PASIU.{version}.", filename)
 
 
 def main():
@@ -148,7 +148,7 @@ def main():
             artifacts = archlinux(work, stage, args.jobs)
         else:
             build = build_and_test(work, args.jobs)
-            app = stage / f"PASIU-{VERSION}-{platform.machine()}.AppImage"
+            app = stage / f"PASIU.{VERSION}.{platform.machine()}.AppImage"
             run(ROOT / "packaging/build-appimage.sh", build, app)
             run(app, "--version", env=dict(os.environ, APPIMAGE_EXTRACT_AND_RUN="1", QT_QPA_PLATFORM="offscreen"))
             artifacts = [app]

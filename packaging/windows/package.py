@@ -52,14 +52,14 @@ def main():
     packaging = Path(__file__).resolve().parent
     project = (packaging.parent.parent / "CMakeLists.txt").read_text(encoding="utf-8")
     version = re.search(r"project\(pasiu VERSION ([\d.]+)", project).group(1)
-    stem = f"PASIU-{version}-Windows-x64"
+    stem = f"PASIU.{version}.Windows.x64"
     check_binary(binary, options.inspector)
     options.output.mkdir(parents=True, exist_ok=True)
     output = options.output.resolve()
     with tempfile.TemporaryDirectory(dir=output) as directory:
         staging = Path(directory)
         portable = staging / f"{stem}.exe"
-        installer = staging / f"{stem}-Setup.exe"
+        installer = staging / f"{stem}.Setup.exe"
         shutil.copy2(binary, portable)
         flag = "/" if os.name == "nt" else "-"
         subprocess.run([options.makensis, f"{flag}V2", f"{flag}DPASIU_VERSION={version}",

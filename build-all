@@ -18,16 +18,16 @@ ROOT = Path(__file__).resolve().parent
 VERSION = re.search(r"project\(pasiu VERSION ([\d.]+)", (ROOT / "CMakeLists.txt").read_text()).group(1)
 TARGETS = ("windows", "macos", "fedora", "ubuntu", "debian", "arch", "opensuse", "leap", "nix", "appimage")
 PACKAGES = {
-    "windows": ("PASIU-{v}-Windows-x64.exe", "PASIU-{v}-Windows-x64-Setup.exe"),
-    "macos": ("PASIU-{v}-macOS-universal.zip", "PASIU-{v}-macOS-universal.pkg"),
-    "fedora": ("PASIU-{v}-fc*-*.rpm",),
-    "ubuntu": ("PASIU-{v}-ubuntu*-*.deb",),
-    "debian": ("PASIU-{v}-debian*-*.deb",),
-    "arch": ("PASIU-{v}-[a-z]*.pkg.tar.zst",),
-    "opensuse": ("PASIU-{v}-tw-*.rpm",),
-    "leap": ("PASIU-{v}-leap16.0-*.rpm",),
-    "nix": ("PASIU-{v}-*-linux.nix-export.gz",),
-    "appimage": ("PASIU-{v}-*.AppImage",),
+    "windows": ("PASIU.{v}.Windows.x64.exe", "PASIU.{v}.Windows.x64.Setup.exe"),
+    "macos": ("PASIU.{v}.macOS.universal.zip", "PASIU.{v}.macOS.universal.pkg"),
+    "fedora": ("PASIU.{v}.fc*.*.rpm",),
+    "ubuntu": ("PASIU.{v}.ubuntu*.*.deb",),
+    "debian": ("PASIU.{v}.debian*.*.deb",),
+    "arch": ("PASIU.{v}.[a-z]*.pkg.tar.zst",),
+    "opensuse": ("PASIU.{v}.tw.*.rpm",),
+    "leap": ("PASIU.{v}.leap16.0.*.rpm",),
+    "nix": ("PASIU.{v}.*.linux.nix-export.gz",),
+    "appimage": ("PASIU.{v}.*.AppImage",),
 }
 SUSE_PREPARE = "zypper -n --gpg-auto-import-keys refresh && zypper -n install -y --no-recommends gcc-c++ cmake ninja qt6-base-devel qt6-svg-devel qt6-imageformats python3 rpm-build desktop-file-utils tar gzip"
 BUILDERS = {

@@ -207,7 +207,7 @@ def main():
                     files = {-1: binary.parent / 'Resources/Info.plist', -3: binary.parent / '_CodeSignature/CodeResources'}
                 verify_adhoc(binary, ARCHES, files)
         info = plistlib.loads((bundle / 'Contents/Info.plist').read_bytes())
-        stem = f"PASIU-{info['CFBundleShortVersionString']}-macOS-universal"
+        stem = f"PASIU.{info['CFBundleShortVersionString']}.macOS.universal"
         portable = dest / (stem + '.zip')
         if NATIVE:
             run('ditto', '-c', '-k', '--sequesterRsrc', '--keepParent', bundle, portable)
