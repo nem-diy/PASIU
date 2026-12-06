@@ -1,4 +1,4 @@
-Pasiu for Windows and macOS
+PASIU for Windows and macOS
 
 Third-party notices for the Qt 6.11.2 build
 

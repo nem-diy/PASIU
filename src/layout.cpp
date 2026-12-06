@@ -344,7 +344,7 @@ QString writePdf(QIODevice &output, const Layout &layout, const QImage &source, 
     }
 
     QPdfWriter pdf(&output);
-    pdf.setCreator(QStringLiteral("Pasiu"));
+    pdf.setCreator(QStringLiteral("PASIU"));
     pdf.setPageSize(QPageSize(layout.paperMm, QPageSize::Millimeter, QString(), QPageSize::ExactMatch));
     pdf.setPageMargins(QMarginsF(), QPageLayout::Millimeter);
     pdf.setResolution(layout.dpi);
@@ -396,7 +396,7 @@ QString writePostScript(QIODevice &output, const Layout &layout, const QImage &s
     const auto writeError = [&output] {
         return text("Could not write the PostScript document. %1").arg(output.errorString());
     };
-    if (!writeBytes(output, "%!PS-Adobe-3.0\n%%Creator: Pasiu\n%%LanguageLevel: 2\n%%Pages: "
+    if (!writeBytes(output, "%!PS-Adobe-3.0\n%%Creator: PASIU\n%%LanguageLevel: 2\n%%Pages: "
                     + QByteArray::number(sheets.width() * sheets.height())
                     + "\n%%EndComments\n<< /PageSize [" + pageWidth + ' ' + pageHeight + "] >> setpagedevice\n")) {
         return writeError();

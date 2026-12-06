@@ -15,12 +15,12 @@ VERSION = BUILD['VERSION']
 class ReleaseTests(unittest.TestCase):
     def test_platform_files(self):
         expected = {
-            'windows': ['Pasiu-{}-Windows-x64.exe', 'Pasiu-{}-Windows-x64-Setup.exe'],
-            'macos': ['Pasiu-{}-macOS-universal.zip', 'Pasiu-{}-macOS-universal.pkg'],
+            'windows': ['PASIU-{}-Windows-x64.exe', 'PASIU-{}-Windows-x64-Setup.exe'],
+            'macos': ['PASIU-{}-macOS-universal.zip', 'PASIU-{}-macOS-universal.pkg'],
             'arch': ['pasiu-{}-x86_64.pkg.tar.zst'], 'nix': ['pasiu-{}-x86_64-linux.nix-export.gz'],
             'fedora': ['pasiu-{}.fc44.x86_64.rpm'], 'opensuse': ['pasiu-{}.tw.x86_64.rpm'],
             'ubuntu': ['pasiu_{}~ubuntu24.04_amd64.deb'], 'debian': ['pasiu_{}~debian13_amd64.deb'],
-            'appimage': ['Pasiu-{}-x86_64.AppImage'],
+            'appimage': ['PASIU-{}-x86_64.AppImage'],
         }
         self.assertEqual(set(expected), set(BUILD['TARGETS']))
         for target, patterns in expected.items():
@@ -45,7 +45,7 @@ class ReleaseTests(unittest.TestCase):
             ('pasiu_1.0-1~debian13_amd64.deb', 'pasiu_1.0~debian13_amd64.deb'),
             ('pasiu_1.0-1~ubuntu24.04_amd64.deb', 'pasiu_1.0~ubuntu24.04_amd64.deb'),
             ('pasiu-1.0-1-aarch64.pkg.tar.zst', 'pasiu-1.0-aarch64.pkg.tar.zst'),
-            ('Pasiu-1.0-x86_64.AppImage', 'Pasiu-1.0-x86_64.AppImage'),
+            ('PASIU-1.0-x86_64.AppImage', 'PASIU-1.0-x86_64.AppImage'),
         ]:
             with self.subTest(original=original):
                 self.assertEqual(rename(original, '1.0'), expected)

@@ -42,7 +42,7 @@ def check_binary(binary, inspector):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Package a standalone x64 Pasiu executable")
+    parser = argparse.ArgumentParser(description="Package a standalone x64 PASIU executable")
     parser.add_argument("binary", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--makensis", default="makensis")
@@ -52,7 +52,7 @@ def main():
     packaging = Path(__file__).resolve().parent
     project = (packaging.parent.parent / "CMakeLists.txt").read_text(encoding="utf-8")
     version = re.search(r"project\(pasiu VERSION ([\d.]+)", project).group(1)
-    stem = f"Pasiu-{version}-Windows-x64"
+    stem = f"PASIU-{version}-Windows-x64"
     check_binary(binary, options.inspector)
     options.output.mkdir(parents=True, exist_ok=True)
     output = options.output.resolve()

@@ -1256,7 +1256,7 @@ void Window::editReference(ScaleReference reference)
         if (size) {
             dialog.accept();
         } else {
-            validation->setText(text("This length puts the photo outside the supported range of %1–%2 mm.")
+            validation->setText(text("This length puts the photo outside the supported range of %1-%2 mm.")
                 .arg(QLocale().toString(MinImageMm), QLocale().toString(MaxImageMm)));
             validation->show();
         }
@@ -1419,7 +1419,7 @@ void Window::updateDeviceLabels()
         if (printer_.media.isEmpty() && printer_.customMedia.isEmpty()) {
             details += text("\nThe printer did not report paper sizes with margins.");
         } else if (printer_.mediaByKeyword) {
-            details += text("\nThe printer reported paper sizes. Pasiu uses 5 mm margins.");
+            details += text("\nThe printer reported paper sizes. PASIU uses 5 mm margins.");
         }
         if (!printer_.pdf && !printer_.sRgbRaster && !printer_.sGrayRaster) {
             details += text("\nThe printer did not report PDF or compatible PWG Raster support.");

@@ -19,7 +19,7 @@ from verify import verify_adhoc
 ROOT = Path(__file__).resolve().parents[2]
 NATIVE = sys.platform == 'darwin'
 ARCHES = ('arm64', 'x86_64')
-APP_BINARY = Path('Contents/MacOS/Pasiu')
+APP_BINARY = Path('Contents/MacOS/PASIU')
 PLUGINS = ('platforms/libqcocoa', 'styles/libqmacstyle', 'iconengines/libqsvgicon',
            'imageformats/libqjpeg', 'imageformats/libqtiff', 'imageformats/libqwebp',
            'imageformats/libqsvg', 'imageformats/libqmacheif', 'imageformats/libqmacjp2',
@@ -46,7 +46,7 @@ def compile_app(build, qt, architectures, jobs, flags):
         '-DBUILD_TESTING=ON', f'-DCMAKE_PREFIX_PATH={qt}', '-DCMAKE_OSX_DEPLOYMENT_TARGET=13.0',
         f'-DCMAKE_OSX_ARCHITECTURES={architectures}', *flags)
     run('cmake', '--build', build, '--parallel', jobs)
-    return build / 'Pasiu.app'
+    return build / 'PASIU.app'
 
 
 def make_app(work, bundle, qt, jobs, settings):
@@ -128,7 +128,7 @@ def verify_dependencies(bundle):
                     continue
                 if dep.startswith('@loader_path/') and (binary.parent / dep.removeprefix('@loader_path/')).is_file():
                     continue
-                raise ValueError(f'{binary.name} ({arch}) cannot resolve {dep} in Pasiu.app')
+                raise ValueError(f'{binary.name} ({arch}) cannot resolve {dep} in PASIU.app')
     return binaries
 
 
@@ -184,7 +184,7 @@ def main():
     with tempfile.TemporaryDirectory(dir=work) as directory:
         payload = Path(directory) / 'root'
         payload.mkdir()
-        bundle = payload / 'Pasiu.app'
+        bundle = payload / 'PASIU.app'
         make_app(work, bundle, qt, args.jobs, settings)
         resources = bundle / 'Contents/Resources'
         (resources / 'qt.conf').write_text('[Paths]\nPlugins=PlugIns\nTranslations=Resources/translations\n')
@@ -207,7 +207,7 @@ def main():
                     files = {-1: binary.parent / 'Resources/Info.plist', -3: binary.parent / '_CodeSignature/CodeResources'}
                 verify_adhoc(binary, ARCHES, files)
         info = plistlib.loads((bundle / 'Contents/Info.plist').read_bytes())
-        stem = f"Pasiu-{info['CFBundleShortVersionString']}-macOS-universal"
+        stem = f"PASIU-{info['CFBundleShortVersionString']}-macOS-universal"
         portable = dest / (stem + '.zip')
         if NATIVE:
             run('ditto', '-c', '-k', '--sequesterRsrc', '--keepParent', bundle, portable)

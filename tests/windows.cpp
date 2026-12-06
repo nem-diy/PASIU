@@ -84,7 +84,7 @@ void WindowsTests::printerQueues()
     QVERIFY(printerAddress(QStringLiteral("winspool://other/Queue")).isEmpty());
     QVERIFY(nativePrinterName(QUrl(QStringLiteral("winspool://localhost/%00"))).isEmpty());
     Printer info;
-    QVERIFY(!readNativePrinter(nativePrinterUrl(QStringLiteral("Pasiu missing queue 2748")), info).isEmpty());
+    QVERIFY(!readNativePrinter(nativePrinterUrl(QStringLiteral("PASIU missing queue 2748")), info).isEmpty());
     NativeQueue sample;
     sample.port = QStringLiteral("IP_192.0.2.1, USB002");
     QVERIFY(sample.isUsb());
@@ -152,7 +152,7 @@ void WindowsTests::fileExport()
              QStringLiteral("COM¹.txt"), QStringLiteral("name:stream"), QStringLiteral("folder."), QStringLiteral("A?")}) {
         QVERIFY2(!validExportName(name), qPrintable(name));
     }
-    QVERIFY(validExportName(QStringLiteral("Zdjęcia — 100%")));
+    QVERIFY(validExportName(QStringLiteral("Zdjęcia - 100%")));
     QTemporaryDir dir;
     const QString base = dir.filePath(QStringLiteral("Zażółć gęślą"));
     QVERIFY(QDir().mkpath(base));

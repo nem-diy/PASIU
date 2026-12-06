@@ -2,16 +2,16 @@ Unicode true
 RequestExecutionLevel user
 ManifestSupportedOS Win10
 SetCompressor /SOLID lzma
-Name "Pasiu"
+Name "PASIU"
 OutFile "${PASIU_SETUP}"
 InstallDir "$LOCALAPPDATA\Programs\Pasiu"
 Icon "pasiu.ico"
 UninstallIcon "pasiu.ico"
 VIProductVersion "${PASIU_VERSION}.0"
-VIAddVersionKey /LANG=1033 "ProductName" "Pasiu"
-VIAddVersionKey /LANG=1033 "FileDescription" "Pasiu Setup"
+VIAddVersionKey /LANG=1033 "ProductName" "PASIU"
+VIAddVersionKey /LANG=1033 "FileDescription" "PASIU Setup"
 VIAddVersionKey /LANG=1033 "FileVersion" "${PASIU_VERSION}"
-VIAddVersionKey /LANG=1033 "LegalCopyright" "Pasiu contributors"
+VIAddVersionKey /LANG=1033 "LegalCopyright" "PASIU contributors"
 
 !include MUI2.nsh
 !include WinVer.nsh
@@ -23,14 +23,14 @@ VIAddVersionKey /LANG=1033 "LegalCopyright" "Pasiu contributors"
 !define MUI_ABORTWARNING
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_INSTFILES
-!define MUI_FINISHPAGE_RUN "$INSTDIR\Pasiu.exe"
+!define MUI_FINISHPAGE_RUN "$INSTDIR\PASIU.exe"
 !insertmacro MUI_PAGE_FINISH
 !insertmacro MUI_UNPAGE_CONFIRM
 !insertmacro MUI_UNPAGE_INSTFILES
 !insertmacro MUI_LANGUAGE "English"
 !insertmacro MUI_LANGUAGE "Polish"
-LangString NeedsWindows ${LANG_ENGLISH} "Pasiu requires 64-bit Windows 10 version 1809 or newer, or Windows 11."
-LangString NeedsWindows ${LANG_POLISH} "Pasiu wymaga 64-bitowego Windows 10 w wersji 1809 lub nowszej albo Windows 11."
+LangString NeedsWindows ${LANG_ENGLISH} "PASIU requires 64-bit Windows 10 version 1809 or newer, or Windows 11."
+LangString NeedsWindows ${LANG_POLISH} "PASIU wymaga 64-bitowego Windows 10 w wersji 1809 lub nowszej albo Windows 11."
 
 Function .onInit
     !insertmacro MUI_LANGDLL_DISPLAY
@@ -44,16 +44,16 @@ Function .onInit
     SetShellVarContext current
 FunctionEnd
 
-Section "Pasiu"
+Section "PASIU"
     SetOutPath "$INSTDIR"
-    File /oname=Pasiu.exe "${PASIU_BINARY}"
+    File /oname=PASIU.exe "${PASIU_BINARY}"
     WriteUninstaller "$INSTDIR\Uninstall.exe"
-    CreateShortCut "$SMPROGRAMS\Pasiu.lnk" "$INSTDIR\Pasiu.exe"
-    WriteRegStr HKCU "${uninstallKey}" "DisplayName" "Pasiu"
+    CreateShortCut "$SMPROGRAMS\PASIU.lnk" "$INSTDIR\PASIU.exe"
+    WriteRegStr HKCU "${uninstallKey}" "DisplayName" "PASIU"
     WriteRegStr HKCU "${uninstallKey}" "DisplayVersion" "${PASIU_VERSION}"
-    WriteRegStr HKCU "${uninstallKey}" "Publisher" "Pasiu"
+    WriteRegStr HKCU "${uninstallKey}" "Publisher" "PASIU"
     WriteRegStr HKCU "${uninstallKey}" "InstallLocation" "$INSTDIR"
-    WriteRegStr HKCU "${uninstallKey}" "DisplayIcon" '"$INSTDIR\Pasiu.exe",0'
+    WriteRegStr HKCU "${uninstallKey}" "DisplayIcon" '"$INSTDIR\PASIU.exe",0'
     WriteRegStr HKCU "${uninstallKey}" "UninstallString" '"$INSTDIR\Uninstall.exe"'
     WriteRegStr HKCU "${uninstallKey}" "QuietUninstallString" '"$INSTDIR\Uninstall.exe" /S'
     WriteRegDWORD HKCU "${uninstallKey}" "NoModify" 1
@@ -72,11 +72,11 @@ FunctionEnd
 
 Section "Uninstall"
     ClearErrors
-    Delete "$INSTDIR\Pasiu.exe"
+    Delete "$INSTDIR\PASIU.exe"
     IfErrors 0 +3
         SetErrorLevel 1
         Abort
-    Delete "$SMPROGRAMS\Pasiu.lnk"
+    Delete "$SMPROGRAMS\PASIU.lnk"
     DeleteRegKey HKCU "${uninstallKey}"
     Delete "$INSTDIR\Uninstall.exe"
     RMDir "$INSTDIR"

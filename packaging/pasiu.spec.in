@@ -51,50 +51,50 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/pasiu.desktop
 %{_datadir}/pasiu
 
 %changelog
-* Sat Dec 05 2026 Pasiu - 0.9.1-1
+* Sat Dec 05 2026 PASIU - 0.9.1-1
 - Center posters across printable sheets and use the project version for RPM builds.
 
-* Fri Dec 04 2026 Pasiu - 0.9.0-1
+* Fri Dec 04 2026 PASIU - 0.9.0-1
 - Add adjustable cropping and undo and redo for photo and layout edits.
 
-* Mon Nov 30 2026 Pasiu - 0.8.0-1
+* Mon Nov 30 2026 PASIU - 0.8.0-1
 - Add macOS support and cross-platform packages.
 
-* Sun Nov 29 2026 Pasiu - 0.7.0-1
+* Sun Nov 29 2026 PASIU - 0.7.0-1
 - Add native Windows printing and scanning alongside the Fedora edition.
 
-* Sat Nov 28 2026 Pasiu - 0.6.0-1
+* Sat Nov 28 2026 PASIU - 0.6.0-1
 - Rotate imported photos and scans individually, including calibrated and collage photos.
 - Start collages with two photos per sheet and add automatic and photo-print layouts.
 
-* Sat Nov 28 2026 Pasiu - 0.5.1-1
+* Sat Nov 28 2026 PASIU - 0.5.1-1
 - Align the reference scale button and make measurement text selectable with native hover cursors.
 
-* Sat Nov 28 2026 Pasiu - 0.5.0-1
+* Sat Nov 28 2026 PASIU - 0.5.0-1
 - Add photo collages with physical tile dimensions, margins, fitting and cropping.
 - Edit reference lengths beside the measurement in the preview or sidebar.
 - Add a system scanner picker, advanced eSCL and SANE connections and export diagnostics.
 
-* Sat Nov 28 2026 Pasiu - 0.4.0-1
+* Sat Nov 28 2026 PASIU - 0.4.0-1
 - Calibrate photo size from a line or square selected on the image.
 - Export color or grayscale PDF, PNG and JPEG as files or raster ZIP archives.
 - Add RAW and LPD printing, local CUPS queues and printer and scanner choices.
 - Detect USB devices and support direct printing via the Linux usblp driver.
 
-* Fri Nov 27 2026 Pasiu - 0.3.3-1
+* Fri Nov 27 2026 PASIU - 0.3.3-1
 - Add dark and light themes with matching KDE Breeze icons.
 
-* Fri Nov 27 2026 Pasiu - 0.3.2-1
+* Fri Nov 27 2026 PASIU - 0.3.2-1
 - Support poster layouts up to 65,535 sheets and simplify dense previews.
 
-* Fri Nov 27 2026 Pasiu - 0.3.1-1
+* Fri Nov 27 2026 PASIU - 0.3.1-1
 - Use the KDE file chooser in the AppImage on Plasma.
 
-* Fri Nov 27 2026 Pasiu - 0.3.0-1
+* Fri Nov 27 2026 PASIU - 0.3.0-1
 - Add photo drag and drop, device discovery and a simpler layout.
 
-* Fri Nov 27 2026 Pasiu - 0.2.0-1
+* Fri Nov 27 2026 PASIU - 0.2.0-1
 - Add English and Polish, paper and scan sizes, and dimension lines.
 
-* Fri Nov 27 2026 Pasiu - 0.1.0-1
+* Fri Nov 27 2026 PASIU - 0.1.0-1
 - Initial package.

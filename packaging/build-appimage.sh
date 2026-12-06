@@ -12,12 +12,12 @@ script_dir=$(cd -- "$(dirname -- "$0")" && pwd)
 plugins_dir=$(qtpaths6 --query QT_INSTALL_PLUGINS)
 translations_dir=$(qtpaths6 --query QT_INSTALL_TRANSLATIONS)
 if [[ ! -f "$plugins_dir/iconengines/libqsvgicon.so" ]]; then
-    printf 'The Qt SVG icon engine is required to package Pasiu. On Fedora, install qt6-qtsvg.\n' >&2
+    printf 'The Qt SVG icon engine is required to package PASIU. On Fedora, install qt6-qtsvg.\n' >&2
     exit 1
 fi
 app_work=$(mktemp -d "${TMPDIR:-/tmp}/pasiu-appimage.XXXXXXXX")
 trap 'rm -rf -- "$app_work"' EXIT
-appdir="$app_work/Pasiu.AppDir"
+appdir="$app_work/PASIU.AppDir"
 libdir="$appdir/usr/lib"
 qt_plugins="$libdir/qt6/plugins"
 

@@ -11,11 +11,11 @@ BEGIN
  BEGIN
   BLOCK "040904B0"
   BEGIN
-   VALUE "FileDescription", "Pasiu Photo and Scan Utility\0"
-   VALUE "ProductName", "Pasiu\0"
+   VALUE "FileDescription", "PASIU Photo and Scan Utility\0"
+   VALUE "ProductName", "PASIU\0"
    VALUE "FileVersion", "@PROJECT_VERSION@\0"
    VALUE "ProductVersion", "@PROJECT_VERSION@\0"
-   VALUE "OriginalFilename", "Pasiu.exe\0"
+   VALUE "OriginalFilename", "PASIU.exe\0"
   END
  END
  BLOCK "VarFileInfo"

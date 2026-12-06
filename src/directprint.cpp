@@ -77,8 +77,8 @@ QString sendLpd(QTcpSocket &socket, const QByteArray &queue, DirectFormat format
     const QByteArray identifier = QByteArray::number(jobId).rightJustified(3, '0') + "pasiu";
     const QByteArray controlName = "cfA" + identifier;
     const QByteArray documentName = "dfA" + identifier;
-    const QByteArray originalName = format == DirectFormat::Pdf ? "Pasiu.pdf" : "Pasiu.ps";
-    const QByteArray control = "Hpasiu\nPpasiu\nJPasiu\nl" + documentName + "\nU" + documentName
+    const QByteArray originalName = format == DirectFormat::Pdf ? "PASIU.pdf" : "PASIU.ps";
+    const QByteArray control = "Hpasiu\nPpasiu\nJPASIU\nl" + documentName + "\nU" + documentName
         + "\nN" + originalName + '\n';
     const QByteArray terminator(1, '\0');
     if (!startLpdFile(socket, '\x02', control.size(), controlName)

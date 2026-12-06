@@ -393,8 +393,8 @@ QByteArray printHeader(const Printer &printer, const Media &media,
                        QByteArrayView format, int dpi, quint32 requestId)
 {
     auto data = requestHeader(printer.uri, 0x0002, printer.ippMajor, requestId);
-    attribute(data, Name, "requesting-user-name", "Pasiu");
-    attribute(data, Name, "job-name", "Pasiu");
+    attribute(data, Name, "requesting-user-name", "PASIU");
+    attribute(data, Name, "job-name", "PASIU");
     attribute(data, Boolean, "ipp-attribute-fidelity", QByteArray(1, 1));
     attribute(data, MimeType, "document-format", format);
     data.append(char(JobAttributes));

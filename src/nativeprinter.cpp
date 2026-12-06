@@ -115,7 +115,7 @@ QString printNativeSheets(const Printer &device, const Media &media, const Layou
         return text("This printer is no longer available. Refresh the printer list.");
     }
     QPrinter printer(info, QPrinter::HighResolution);
-    printer.setDocName(QStringLiteral("Pasiu"));
+    printer.setDocName(QStringLiteral("PASIU"));
     printer.setResolution(layout.dpi);
     printer.setColorMode(layout.grayscale ? QPrinter::GrayScale : QPrinter::Color);
     printer.setDuplex(QPrinter::DuplexNone);

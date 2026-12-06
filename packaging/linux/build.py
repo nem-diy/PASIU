@@ -42,7 +42,7 @@ def debian(target, work, stage, jobs, os_info):
     run("desktop-file-validate", package / "usr/share/applications/pasiu.desktop")
     metadata = stage / "debian"
     metadata.mkdir()
-    (metadata / "control").write_text("Source: pasiu\nSection: graphics\nPriority: optional\nMaintainer: Pasiu contributors <pasiu@localhost>\n\nPackage: pasiu\nArchitecture: any\nDescription: Photo layout and scanning\n")
+    (metadata / "control").write_text("Source: pasiu\nSection: graphics\nPriority: optional\nMaintainer: PASIU contributors <pasiu@localhost>\n\nPackage: pasiu\nArchitecture: any\nDescription: Photo layout and scanning\n")
     binary = package / "usr/bin/pasiu"
     arch = run("dpkg", "--print-architecture", capture_output=True, text=True).stdout.strip()
     deps = run("dpkg-shlibdeps", "-O", binary, cwd=stage, capture_output=True, text=True).stdout
@@ -53,7 +53,7 @@ def debian(target, work, stage, jobs, os_info):
     version = f"{VERSION}-1~{target}{os_info['VERSION_ID']}"
     (control / "control").write_text(
         f"Package: pasiu\nVersion: {version}\nArchitecture: {arch}\nSection: graphics\nPriority: optional\n"
-        "Maintainer: Pasiu contributors <pasiu@localhost>\n"
+        "Maintainer: PASIU contributors <pasiu@localhost>\n"
         f"Depends: {needed}, qt6-qpa-plugins, {svg_owner}, qt6-image-formats-plugins\n"
         "Recommends: sane-utils, qt6-translations-l10n, qt6-wayland\n"
         "Description: Photo layout editor for printing and scanning\n"
@@ -82,7 +82,7 @@ def rpm(target, work, stage, jobs):
     run(*args, spec)
     candidates = sorted((top / "RPMS").glob(f"*/pasiu-{VERSION}-*.rpm"))
     if len(candidates) != 1:
-        raise RuntimeError(f"Expected one Pasiu RPM in {top}/RPMS, found {candidates}")
+        raise RuntimeError(f"Expected one PASIU RPM in {top}/RPMS, found {candidates}")
     run("rpm", "-K", candidates[0])
     result = stage / candidates[0].name
     shutil.copy2(candidates[0], result)
@@ -101,7 +101,7 @@ def archlinux(work, stage, jobs):
         env=dict(os.environ, PKGDEST=str(stage), CMAKE_BUILD_PARALLEL_LEVEL=str(jobs), MAKEFLAGS=f"-j{jobs}"))
     packages = list(stage.glob(f"pasiu-{VERSION}-*.pkg.tar.zst"))
     if len(packages) != 1:
-        raise RuntimeError("makepkg did not produce the Pasiu package")
+        raise RuntimeError("makepkg did not produce the PASIU package")
     run("pacman", "-Qip", packages[0])
     return packages
 
@@ -136,7 +136,7 @@ def main():
             artifacts = archlinux(work, stage, args.jobs)
         else:
             build = build_and_test(work, args.jobs)
-            app = stage / f"Pasiu-{VERSION}-{platform.machine()}.AppImage"
+            app = stage / f"PASIU-{VERSION}-{platform.machine()}.AppImage"
             run(ROOT / "packaging/build-appimage.sh", build, app)
             run(app, "--version", env=dict(os.environ, APPIMAGE_EXTRACT_AND_RUN="1", QT_QPA_PLATFORM="offscreen"))
             artifacts = [app]

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build Pasiu releases from a single terminal command."""
+"""Build PASIU releases from a single terminal command."""
 
 import argparse
 import fnmatch
@@ -18,15 +18,15 @@ ROOT = Path(__file__).resolve().parent
 VERSION = re.search(r"project\(pasiu VERSION ([\d.]+)", (ROOT / "CMakeLists.txt").read_text()).group(1)
 TARGETS = ("windows", "macos", "fedora", "ubuntu", "debian", "arch", "opensuse", "nix", "appimage")
 PACKAGES = {
-    "windows": ("Pasiu-{v}-Windows-x64.exe", "Pasiu-{v}-Windows-x64-Setup.exe"),
-    "macos": ("Pasiu-{v}-macOS-universal.zip", "Pasiu-{v}-macOS-universal.pkg"),
+    "windows": ("PASIU-{v}-Windows-x64.exe", "PASIU-{v}-Windows-x64-Setup.exe"),
+    "macos": ("PASIU-{v}-macOS-universal.zip", "PASIU-{v}-macOS-universal.pkg"),
     "fedora": ("pasiu-{v}.fc*.rpm",),
     "ubuntu": ("pasiu_{v}~ubuntu*.deb",),
     "debian": ("pasiu_{v}~debian*.deb",),
     "arch": ("pasiu-{v}-[a-z]*.pkg.tar.zst",),
     "opensuse": ("pasiu-{v}.tw.*.rpm",),
     "nix": ("pasiu-{v}-*-linux.nix-export.gz",),
-    "appimage": ("Pasiu-{v}-*.AppImage",),
+    "appimage": ("PASIU-{v}-*.AppImage",),
 }
 BUILDERS = {
     "debian": ("docker.io/library/debian:13-slim", "apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends build-essential qt6-base-dev qt6-svg-dev qt6-svg-plugins qt6-qpa-plugins qt6-image-formats-plugins cmake ninja-build python3 dpkg-dev desktop-file-utils"),
@@ -70,11 +70,11 @@ def windows(settings, work, output, jobs):
         flags.append("-DPASIU_QT_POLISH_CATALOG=" + settings["catalog"])
     flags.extend(settings.get("cmake_args", []))
     app_build(work, flags, jobs, env)
-    binary = work / "Pasiu.exe"
+    binary = work / "PASIU.exe"
     if os.name == "nt":
         run("ctest", "--test-dir", work, "--output-on-failure", env=env)
     if os.name != "nt" or settings.get("strip"):
-        stripped = work / "portable" / "Pasiu.exe"
+        stripped = work / "portable" / "PASIU.exe"
         stripped.parent.mkdir(exist_ok=True)
         run(settings.get("strip", "x86_64-w64-mingw32-strip"), "-o", stripped, binary, env=env)
         binary = stripped
