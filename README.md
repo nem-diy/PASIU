@@ -17,4 +17,4 @@ https://github.com/user-attachments/assets/91b16d84-ce26-48a8-b05c-e54b9fa4d94f
 
 I built PASIU for my own printing and scanning needs. I’m sharing it in case someone else finds it useful, but I’m unlikely to maintain it actively.
 
-I built PASIU with Linux in mind. I’ve only tested the Windows and macOS versions through unit tests.
+I built PASIU with Linux in mind. I’ve only tested the Windows version using virtual machine and macOS version through unit tests.
