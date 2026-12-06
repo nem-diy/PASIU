@@ -113,12 +113,12 @@ def release_filename(filename, version):
     rpm = re.fullmatch(prefix + r"-[0-9]+\.(.+)\.([^.]+)\.rpm", filename)
     if rpm:
         distro, arch = rpm.groups()
-        return f"pasiu-{version}-{distro}-{arch}.rpm"
+        return f"PASIU-{version}-{distro}-{arch}.rpm"
     deb = re.fullmatch(rf"pasiu_{re.escape(version)}-[0-9]+~([^_]+)_([^_]+)\.deb", filename)
     if deb:
         distro, arch = deb.groups()
-        return f"pasiu-{version}-{distro}-{arch}.deb"
-    return re.sub(rf"^({prefix})-[0-9]+-(?=[^.]+\.pkg\.tar\.zst$)", r"\1-", filename)
+        return f"PASIU-{version}-{distro}-{arch}.deb"
+    return re.sub(rf"^{prefix}-[0-9]+-(?=[^.]+\.pkg\.tar\.zst$)", f"PASIU-{version}-", filename)
 
 
 def main():

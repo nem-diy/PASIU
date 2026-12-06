@@ -12,7 +12,7 @@ closure=$(nix-store --query --requisites "$entry")
 temp=$(mktemp -d "$work/export.XXXXXX")
 trap 'rm -rf -- "$temp"' EXIT
 nix-store --export $closure > "$temp/closure"
-file="pasiu-$version-$(uname -m)-linux.nix-export.gz"
+file="PASIU-$version-$(uname -m)-linux.nix-export.gz"
 gzip -1c "$temp/closure" > "$temp/$file"
 gzip -t "$temp/$file"
 cp "$temp/$file" "$dest/$file"
