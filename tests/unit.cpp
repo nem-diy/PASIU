@@ -1177,7 +1177,10 @@ void PasiuTests::initialPanelWidth()
     QCOMPARE(splitter->sizes(), manual);
 
     tabs->setCurrentIndex(3);
-    splitter->setSizes({660, 320});
+    // keep the narrow sidebar readable with wide fallback glyphs in headless builds
+    const int sidebarWidth = window.fontInfo().family().isEmpty()
+        ? std::max(320, 24 * window.fontMetrics().horizontalAdvance(QLatin1Char('0'))) : 320;
+    splitter->setSizes({splitter->width() - splitter->handleWidth() - sidebarWidth, sidebarWidth});
     auto *calibration = qobject_cast<QScrollArea *>(tabs->currentWidget());
     QVERIFY(calibration);
     for (const auto name : {"calibrationPaper", "savedCalibrations"}) {

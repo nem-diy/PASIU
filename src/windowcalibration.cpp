@@ -81,8 +81,8 @@ QWidget *Window::calibrationPanel()
     localize(testSheet_, &QPushButton::setText, "Print test sheet");
     test->addRow(testSheet_);
     auto *measurements = section("Measurements");
-    addLocalizedRow(measurements, "Measured horizontal line", measuredX_);
-    addLocalizedRow(measurements, "Measured vertical line", measuredY_);
+    addLocalizedRow(measurements, "Horizontal", measuredX_);
+    addLocalizedRow(measurements, "Vertical", measuredY_);
     saveCalibration_ = new QPushButton;
     saveCalibration_->setObjectName(QStringLiteral("saveCalibration"));
     measurements->addRow(saveCalibration_);
@@ -95,7 +95,8 @@ QWidget *Window::calibrationPanel()
     saved->addRow(savedCalibrations_);
     deleteCalibration_ = new QPushButton;
     deleteCalibration_->setObjectName(QStringLiteral("deleteCalibration"));
-    localize(deleteCalibration_, &QPushButton::setText, "Delete selected calibration");
+    localize(deleteCalibration_, &QPushButton::setText, "Delete");
+    localize(deleteCalibration_, &QWidget::setToolTip, "Delete selected calibration");
     saved->addRow(deleteCalibration_);
     column->addStretch();
     connect(savedCalibrations_, &QComboBox::currentIndexChanged, this, [this] {
