@@ -7,6 +7,7 @@
 #include "scanpages.hpp"
 #include <QBuffer>
 #include <QComboBox>
+#include <QGroupBox>
 #include <QDialog>
 #include <QDialogButtonBox>
 #include <QImageReader>
@@ -52,8 +53,11 @@ public:
 
 SystemScanPanel::SystemScanPanel(QWidget *parent) : QWidget(parent), mac_(std::make_unique<MacScanner>())
 {
-    auto *layout = new QVBoxLayout(this);
-    layout->setContentsMargins(0, 0, 0, 0);
+    auto *column = new QVBoxLayout(this);
+    column->setContentsMargins(0, 0, 0, 0);
+    deviceGroup_ = new QGroupBox;
+    column->addWidget(deviceGroup_);
+    auto *layout = new QVBoxLayout(deviceGroup_);
     devices_ = new QComboBox;
     devices_->setObjectName(QStringLiteral("systemScanners"));
     refresh_ = new QPushButton;
@@ -102,6 +106,7 @@ void SystemScanPanel::setIcons(const QIcon &refresh, const QIcon &scan, const QI
 
 void SystemScanPanel::retranslate()
 {
+    deviceGroup_->setTitle(text("Scanner"));
     devices_->setAccessibleName(text("System scanner"));
     devices_->setPlaceholderText(text("Choose a scanner…"));
     refresh_->setText(text("Refresh scanner list"));

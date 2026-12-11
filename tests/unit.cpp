@@ -131,6 +131,7 @@ private slots:
     void printerAddresses();
     void printerAndScannerResolutions();
     void pwgRaster();
+    void borderlessPrintScale();
 #ifdef Q_OS_LINUX
     void usbDescriptorsAndAdvertisements();
 #endif
@@ -138,6 +139,7 @@ private slots:
     void initialPanelWidth_data();
     void initialPanelWidth();
     void printButtonGeometry();
+    void fitAfterMarginChange();
     void editorWorkflow();
 };
 
@@ -1015,6 +1017,31 @@ void PasiuTests::printerAndScannerResolutions()
     QCOMPARE(scanner.profileFor(QStringLiteral("RGB24"), 300)->format, QStringLiteral("image/png"));
 }
 
+void PasiuTests::borderlessPrintScale()
+{
+    Layout layout;
+    layout.paperMm = {100, 100};
+    layout.imageMm = {0, 0, 100, 100};
+    layout.dpi = 254;
+    layout.marginsMm = {};
+    layout.printScale = {100.0 / 102.25, 1.0};
+    QImage source(100, 100, QImage::Format_RGB32);
+    source.fill(Qt::black);
+    QBuffer png;
+    QVERIFY(png.open(QIODevice::WriteOnly));
+    QVERIFY(writeImageSheet(png, layout, source, 0, 0, "png").isEmpty());
+    const QImage sheet = QImage::fromData(png.data());
+    QCOMPARE(sheet.size(), QSize(1000, 1000));
+    for (int i : {0, 10, 989, 999}) {
+        QCOMPARE(sheet.pixelColor(i, 500), QColor(Qt::white));
+        QCOMPARE(sheet.pixelColor(500, i), QColor(Qt::black));
+    }
+    for (int i : {11, 500, 988}) {
+        QCOMPARE(sheet.pixelColor(i, 500), QColor(Qt::black));
+        QCOMPARE(sheet.pixelColor(500, i), QColor(Qt::black));
+    }
+}
+
 void PasiuTests::pwgRaster()
 {
     auto layout = posterLayout();
@@ -1148,6 +1175,24 @@ void PasiuTests::initialPanelWidth()
     window.show();
     QCoreApplication::processEvents();
     QCOMPARE(splitter->sizes(), manual);
+
+    tabs->setCurrentIndex(3);
+    splitter->setSizes({660, 320});
+    auto *calibration = qobject_cast<QScrollArea *>(tabs->currentWidget());
+    QVERIFY(calibration);
+    for (const auto name : {"calibrationPaper", "savedCalibrations"}) {
+        auto *combo = calibration->findChild<QComboBox *>(QString::fromLatin1(name));
+        QVERIFY(combo);
+        combo->addItem(QString(160, QLatin1Char('W')));
+        combo->setCurrentIndex(combo->count() - 1);
+    }
+    QCoreApplication::processEvents();
+    QCOMPARE(calibration->horizontalScrollBar()->maximum(), 0);
+    for (const auto *field : calibration->widget()->findChildren<QWidget *>()) {
+        if (!field->isVisible() || field->isWindow()) continue;
+        const int right = field->mapTo(calibration->viewport(), field->rect().topRight()).x();
+        QVERIFY2(right < calibration->viewport()->width(), field->metaObject()->className());
+    }
 }
 
 void PasiuTests::printButtonGeometry()
@@ -1181,6 +1226,34 @@ void PasiuTests::printButtonGeometry()
         QVERIFY(print->geometry().top() > settings->geometry().bottom());
         QTRY_VERIFY(panel->viewport()->rect().contains(print->mapTo(panel->viewport(), print->rect().bottomRight())));
     }
+}
+
+void PasiuTests::fitAfterMarginChange()
+{
+    QTemporaryDir temp;
+    QVERIFY(temp.isValid());
+    QSettings::setDefaultFormat(QSettings::IniFormat);
+    QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, temp.path());
+    const auto source = temp.filePath(QStringLiteral("photo.png"));
+    QVERIFY(photo().save(source));
+    Language language(false);
+    Window window(language);
+    window.openImage(source);
+    auto *photoWidth = window.findChild<QDoubleSpinBox *>(QStringLiteral("imageWidth"));
+    QCheckBox *borderless = nullptr;
+    for (auto *box : window.findChildren<QCheckBox *>()) {
+        if (box->text() == QStringLiteral("Borderless")) borderless = box;
+    }
+    QVERIFY(photoWidth && borderless);
+    QCOMPARE(photoWidth->value(), 200.0);
+    borderless->setChecked(true);
+    QCOMPARE(photoWidth->value(), 210.0);
+    borderless->setChecked(false);
+    QCOMPARE(photoWidth->value(), 200.0);
+    photoWidth->setValue(130);
+    borderless->setChecked(true);
+    QCOMPARE(photoWidth->value(), 130.0);
+    borderless->setChecked(false);
 }
 
 void PasiuTests::editorWorkflow()

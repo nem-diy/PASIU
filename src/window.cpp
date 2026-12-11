@@ -175,20 +175,24 @@ Window::Window(Language &language) : language_(language)
     tabs_->addTab(editorPanel(), text("Layout"));
     devices_ = scrollPanel(devicePanel());
     destination_->setModel(printers_->model());
-    tabs_->addTab(devices_, text("Devices"));
     tabs_->addTab(scanTab_, text("Scan"));
+    tabs_->addTab(devices_, text("Devices"));
+    tabs_->addTab(scrollPanel(calibrationPanel()), text("Calibration"));
     localize([this] {
         tabs_->setTabText(0, text("Layout"));
-        tabs_->setTabText(1, text("Devices"));
-        tabs_->setTabText(2, text("Scan"));
+        tabs_->setTabText(2, text("Devices"));
+        tabs_->setTabText(1, text("Scan"));
+        tabs_->setTabText(3, text("Calibration"));
     });
+    connect(quality_, &QComboBox::currentIndexChanged, this, &Window::updateCalibration);
+    connect(directFormat_, &QComboBox::currentIndexChanged, this, &Window::updateCalibration);
     usbTimer_.setInterval(2000);
     connect(&usbTimer_, &QTimer::timeout, this, &Window::refreshUsbDevices);
     connect(tabs_, &QTabWidget::currentChanged, this, [this](int index) {
-        if (index == 2) {
+        if (tabs_->widget(index) == scanTab_) {
             updateScanMethod();
         }
-        if (index == 1) {
+        if (tabs_->widget(index) == devices_) {
 #ifdef Q_OS_MACOS
             systemScan_->activate(false);
 #endif
@@ -675,6 +679,8 @@ QWidget *Window::editorPanel()
     grayscale_ = new QCheckBox;
     grayscale_->setObjectName(QStringLiteral("grayscaleOutput"));
     grayscale_->setChecked(settings_.value(QStringLiteral("grayscaleOutput"), false).toBool());
+    quality_ = new QComboBox;
+    quality_->setObjectName(QStringLiteral("printQuality"));
     dpi_ = new QComboBox;
     dpi_->setObjectName(QStringLiteral("outputDpi"));
     dpi_->setEditable(true);
@@ -700,6 +706,7 @@ QWidget *Window::editorPanel()
     paperForm_->addRow(margins_);
     paperForm_->addRow(offlineBorderless_);
     addLocalizedRow(paperForm_, "Output resolution (DPI)", dpi_);
+    addLocalizedRow(paperForm_, "Print quality", quality_);
     paperForm_->addRow(grayscale_);
     paperForm_->addRow(poster_);
     addLocalizedRow(paperForm_, "Overlap", overlap_);
@@ -732,10 +739,10 @@ QWidget *Window::editorPanel()
     connect(showReference_, &QCheckBox::toggled, this, [this](bool visible) {
         preview_->setReference(reference_, visible);
     });
-    connect(paper_, &QComboBox::currentIndexChanged, this, &Window::updateLayout);
-    connect(paperWidth_, &QDoubleSpinBox::valueChanged, this, &Window::updateLayout);
-    connect(paperHeight_, &QDoubleSpinBox::valueChanged, this, &Window::updateLayout);
-    connect(offlineBorderless_, &QCheckBox::toggled, this, &Window::updateLayout);
+    connect(paper_, &QComboBox::currentIndexChanged, this, &Window::updatePaperLayout);
+    connect(paperWidth_, &QDoubleSpinBox::valueChanged, this, &Window::updatePaperLayout);
+    connect(paperHeight_, &QDoubleSpinBox::valueChanged, this, &Window::updatePaperLayout);
+    connect(offlineBorderless_, &QCheckBox::toggled, this, &Window::updatePaperLayout);
     connect(dpi_, &QComboBox::currentTextChanged, this, [this] {
         outputDpiEdited_ = true;
         updateLayout();
@@ -843,22 +850,31 @@ QWidget *Window::devicePanel()
     scanColumn->addWidget(scanMethod_);
     scanColumn->addWidget(systemScan_);
     auto *scannerGroup = new QGroupBox;
-    networkScan_ = scannerGroup;
+    networkScan_ = new QWidget;
+    auto *networkColumn = new QVBoxLayout(networkScan_);
+    networkColumn->setContentsMargins(0, 0, 0, 0);
+    networkColumn->addWidget(scannerGroup);
     networkScan_->hide();
     localize(scannerGroup, &QGroupBox::setTitle, "eSCL scanner");
-    scannerForm_ = new QFormLayout(scannerGroup);
+    auto *connection = new QFormLayout(scannerGroup);
+    connection->setRowWrapPolicy(QFormLayout::WrapLongRows);
+    auto *scanSettings = new QGroupBox;
+    localize(scanSettings, &QGroupBox::setTitle, "Scan settings");
+    networkColumn->addWidget(scanSettings);
+    scannerForm_ = new QFormLayout(scanSettings);
+    scannerForm_->setRowWrapPolicy(QFormLayout::WrapLongRows);
     findScanners_ = new QPushButton;
     localize(findScanners_, &QPushButton::setText, "Find network scanners");
-    scannerForm_->addRow(findScanners_);
+    connection->addRow(findScanners_);
     networkSearchStatus_ = label();
     networkSearchStatus_->hide();
-    scannerForm_->addRow(networkSearchStatus_);
+    connection->addRow(networkSearchStatus_);
     scanners_ = new QComboBox;
     scanners_->setObjectName(QStringLiteral("discoveredScanners"));
     scanners_->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
     scanners_->setMinimumContentsLength(12);
     localize(scanners_, &QComboBox::setPlaceholderText, "Choose a scanner…");
-    scannerForm_->addRow(scanners_);
+    connection->addRow(scanners_);
     scannerAddress_ = new QLineEdit(settings_.value(QStringLiteral("scanner")).toString());
     scannerAddress_->setObjectName(QStringLiteral("scannerAddress"));
     localize(scannerAddress_, &QLineEdit::setPlaceholderText, "http://scanner.local/eSCL");
@@ -884,8 +900,8 @@ QWidget *Window::devicePanel()
     scan_ = new QPushButton;
     scan_->setObjectName(QStringLiteral("scanNetworkPage"));
     localize(scan_, &QPushButton::setText, "Scan into editor");
-    addLocalizedRow(scannerForm_, "Manual address", scannerAddress_);
-    scannerForm_->addRow(connectScanner_);
+    addLocalizedRow(connection, "Manual address", scannerAddress_);
+    connection->addRow(connectScanner_);
     scannerForm_->addRow(scannerLabel_);
     addLocalizedRow(scannerForm_, "Scan area", scanRegion_);
     addLocalizedRow(scannerForm_, "Scan width", scanWidth_);
@@ -894,7 +910,7 @@ QWidget *Window::devicePanel()
     addLocalizedRow(scannerForm_, "Resolution (DPI)", scanDpi_);
     scannerForm_->addRow(scanValidation_);
     scannerForm_->addRow(scan_);
-    scanColumn->addWidget(scannerGroup);
+    scanColumn->addWidget(networkScan_);
     scanColumn->addWidget(advancedScan_);
     scanColumn->addStretch();
     scanTab_ = scrollPanel(scanContainer);
@@ -1356,6 +1372,11 @@ void Window::loadPaperChoices()
     const bool wasCustom = previousIndex >= 0 && previousIndex == media_.size();
     const auto previous = previousIndex >= 0 && previousIndex < media_.size()
         ? std::optional<Media>(media_.at(previousIndex)) : std::nullopt;
+    quality_->clear();
+    if (!printer_.printQualities.contains(printer_.defaultQuality)) quality_->addItem(QString(), 0);
+    for (int quality : printer_.printQualities) quality_->addItem(QString(), quality);
+    quality_->setCurrentIndex(std::max(0, quality_->findData(printer_.defaultQuality)));
+    paperForm_->setRowVisible(quality_, !printer_.printQualities.isEmpty());
     media_ = printer_.media;
     for (const PaperPreset &preset : paperPresets()) {
         if (std::ranges::none_of(media_, [&preset](const Media &medium) { return medium.sizeMm == preset.sizeMm; })) {
@@ -1377,7 +1398,7 @@ void Window::loadPaperChoices()
         chosen = media_.size();
     }
     paper_->setCurrentIndex(chosen < 0 ? 0 : chosen);
-    updateLayout();
+    updatePaperLayout();
     if (previousEdit_) {
         const auto current = editorState();
         previousEdit_->paper = current.paper;
@@ -1388,7 +1409,17 @@ void Window::loadPaperChoices()
 
 void Window::updatePaperLabels()
 {
+    for (int i = 0; i < quality_->count(); ++i) {
+        const int quality = quality_->itemData(i).toInt();
+        const char *label = "Printer default";
+        if (quality == 3) label = "Draft (economy)";
+        if (quality == 4) label = "Normal";
+        if (quality == 5) label = "High quality";
+        quality_->setItemText(i, text(label));
+    }
     const QSignalBlocker block(paper_);
+    const QSignalBlocker calibrationBlock(calibrationPaper_);
+    calibrationPaper_->clear();
     for (qsizetype index = 0; index < media_.size(); ++index) {
         const Media &medium = media_.at(index);
         QString name = medium.label();
@@ -1396,6 +1427,8 @@ void Window::updatePaperLabels()
             && !customMediaFor(printer_, medium.sizeMm, false)
             && !customMediaFor(printer_, medium.sizeMm, true)) {
             name += text(" · export only");
+        } else if (!printer_.uri.isEmpty()) {
+            calibrationPaper_->addItem(name, int(index));
         }
         paper_->setItemText(index, name);
     }
@@ -1419,7 +1452,7 @@ void Window::updateDeviceLabels()
         if (printer_.media.isEmpty() && printer_.customMedia.isEmpty()) {
             details += text("\nThe printer did not report paper sizes with margins.");
         } else if (printer_.mediaByKeyword) {
-            details += text("\nThe printer reported paper sizes. PASIU uses 5 mm margins.");
+            details += text("\nPer-paper margins unavailable. Each edge uses its largest reported margin, or 5 mm if unknown.");
         }
         if (!printer_.pdf && !printer_.sRgbRaster && !printer_.sGrayRaster) {
             details += text("\nThe printer did not report PDF or compatible PWG Raster support.");
@@ -1515,6 +1548,17 @@ void Window::updateCollagePreview()
                        collagePage_->value() - 1, photoList_->currentIndex());
 }
 
+void Window::updatePaperLayout()
+{
+    const QSizeF previous = layout_.printableOnSheet().size();
+    updateLayout();
+    if (fittedToPage_ && !reference_ && !image_.isNull() && !layout_.poster && !layout_.collage.enabled
+        && (layout_.imageMm.topLeft().isNull() || lockPosition_->isChecked())
+        && previous != layout_.printableOnSheet().size()) {
+        fitImage();
+    }
+}
+
 void Window::updateLayout()
 {
     const int index = paper_->currentIndex();
@@ -1591,6 +1635,7 @@ void Window::updateLayout()
 void Window::updateActions()
 {
     updateHistoryActions();
+    updateCalibration();
     const bool hasImage = !image_.isNull();
     const QString error = hasImage ? layout_.validate(image_) : QString();
     const bool printDpi = acceptsDpi(printer_, layout_.dpi);
@@ -1654,7 +1699,7 @@ void Window::updateScannerControls()
     scannerAddress_->setEnabled(!busy_);
     connectScanner_->setEnabled(!busy_ && !scannerAddress(scannerAddress_->text()).isEmpty());
     const bool hasScanner = !scanner_.uri.isEmpty();
-    scannerForm_->setRowVisible(scannerLabel_, hasScanner);
+    scannerForm_->parentWidget()->setVisible(hasScanner);
     scannerForm_->setRowVisible(scanRegion_, hasScanner);
     scannerForm_->setRowVisible(scanDpi_, hasScanner);
     scannerForm_->setRowVisible(scan_, hasScanner);
@@ -1877,7 +1922,14 @@ void Window::exportPhoto()
 
 void Window::printPhoto()
 {
-    if (busy_ || image_.isNull()) {
+    Layout sheet = layout_;
+    sheet.printScale = calibrationScale_;
+    sendSheets(sheet, image_);
+}
+
+void Window::sendSheets(const Layout &sheet, const QImage &source)
+{
+    if (busy_ || source.isNull()) {
         return;
     }
     if (activeUsbPrinter_) {
@@ -1894,7 +1946,7 @@ void Window::printPhoto()
         statusBar()->showMessage(text("Choose a printer or enter its address to print."));
         return;
     }
-    if (const QString error = layout_.validate(image_); !error.isEmpty()) {
+    if (const QString error = sheet.validate(source); !error.isEmpty()) {
         showLayoutIssue(error);
         return;
     }
@@ -1910,7 +1962,7 @@ void Window::printPhoto()
             return;
         }
         busy(text("Preparing and sending the print job…"));
-        startWork([device = printer_, media = *printMedia_, layout = layout_, image = image_] {
+        startWork([device = printer_, media = *printMedia_, layout = sheet, image = source] {
             return printNativeSheets(device, media, layout, image);
         }, [this](const QString &error) {
             if (error.isEmpty()) idle(text("The job was sent to the system print queue."));
@@ -1923,7 +1975,7 @@ void Window::printPhoto()
         const QUrl uri = printer_.uri;
         const auto format = DirectFormat(directFormat_->currentData().toInt());
         busy(text("Preparing and sending the print job…"));
-        startWork([uri, format, layout = layout_, image = image_] {
+        startWork([uri, format, layout = sheet, image = source] {
             return sendDirectPrint(uri, format, layout, image);
         }, [this, uri](const QString &error) {
             if (!error.isEmpty()) {
@@ -1949,12 +2001,13 @@ void Window::printPhoto()
     const auto media = *printMedia_;
     const auto requestId = QRandomGenerator::global()->bounded(1u, 0x7fffffffu);
     busy(text("Preparing the print job…"));
-    startWork([spool, media, requestId, printer = printer_, layout = layout_, image = image_] {
+    const int quality = quality_->currentData().toInt();
+    startWork([spool, media, requestId, quality, printer = printer_, layout = sheet, image = source] {
         QFile file(spool->filePath(QStringLiteral("print.ipp")));
         if (!file.open(QIODevice::WriteOnly)) {
             return file.errorString();
         }
-        const auto error = preparePrint(file, printer, media, layout, image, requestId);
+        const auto error = preparePrint(file, printer, media, layout, image, requestId, quality);
         if (!error.isEmpty()) {
             return error;
         }

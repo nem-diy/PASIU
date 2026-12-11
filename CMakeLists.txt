@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.20)
 if(CMAKE_HOST_APPLE AND NOT DEFINED CMAKE_OSX_DEPLOYMENT_TARGET)
     set(CMAKE_OSX_DEPLOYMENT_TARGET "13.0" CACHE STRING "Minimum macOS deployment target")
 endif()
-project(pasiu VERSION 0.9.2 LANGUAGES CXX)
+project(pasiu VERSION 0.9.3 LANGUAGES CXX)
 
 if(MSVC)
     add_compile_options($<$<COMPILE_LANGUAGE:CXX>:/utf-8>)
@@ -28,7 +28,7 @@ else()
 endif()
 
 add_library(pasiu_core OBJECT
-    src/window.cpp src/windowcrop.cpp src/windowhistory.cpp src/windowprinters.cpp src/preview.cpp src/layout.cpp src/collage.cpp src/windowcollage.cpp
+    src/window.cpp src/windowcalibration.cpp src/windowcrop.cpp src/windowhistory.cpp src/windowprinters.cpp src/preview.cpp src/layout.cpp src/collage.cpp src/windowcollage.cpp
     src/systemscan.cpp src/systemscanpanel.hpp src/reference.cpp src/export.cpp src/zip.cpp
     src/language.cpp src/appearance.cpp src/discovery.hpp src/directprint.cpp src/ipp.cpp
     src/scanner.cpp ${platform_sources}

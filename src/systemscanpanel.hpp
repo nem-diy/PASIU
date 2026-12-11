@@ -9,6 +9,7 @@
 class QComboBox;
 class QDoubleSpinBox;
 class QFormLayout;
+class QGroupBox;
 class QLabel;
 class QIcon;
 class QLineEdit;
@@ -81,6 +82,8 @@ private:
     QString deviceId() const;
     QSizeF selectedArea() const;
 
+    QGroupBox *settingsGroup_;
+    QFormLayout *deviceForm_;
     QFormLayout *form_;
     QComboBox *devices_;
     QPushButton *refresh_;
@@ -105,6 +108,7 @@ private:
     bool ready_ = false;
     int preferredDpi_ = 300;
 #endif
+    QGroupBox *deviceGroup_;
     bool scanning_ = false;
 };
 

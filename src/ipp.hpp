@@ -39,6 +39,8 @@ struct Printer
     QString name;
     QList<Media> media;
     QList<MediaRange> customMedia;
+    QList<int> printQualities;
+    int defaultQuality = 0;
     QList<int> rasterDpi;
     QMap<int, QByteArray> jobResolutions;
     QSize defaultResolution;
@@ -61,7 +63,7 @@ struct Printer
 std::optional<Media> customMediaFor(const Printer &printer, QSizeF size, bool borderless);
 
 QString preparePrint(QIODevice &output, const Printer &printer, const Media &media,
-                     const Layout &layout, const QImage &image, quint32 requestId);
+                     const Layout &layout, const QImage &image, quint32 requestId, int quality = 0);
 
 class IppClient final : public QObject
 {

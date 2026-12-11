@@ -3,6 +3,7 @@
 #include "layout.hpp"
 
 #include <QComboBox>
+#include <QGroupBox>
 #include <QDoubleSpinBox>
 #include <QFileInfo>
 #include <QFormLayout>
@@ -18,6 +19,7 @@
 #include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QTimer>
+#include <QVBoxLayout>
 #include <algorithm>
 #include <cmath>
 
@@ -43,9 +45,20 @@ QString modeLabel(const QString &mode)
 
 } // namespace
 
-SystemScanPanel::SystemScanPanel(QWidget *parent) : QWidget(parent), form_(new QFormLayout(this))
+SystemScanPanel::SystemScanPanel(QWidget *parent) : QWidget(parent)
 {
-    form_->setContentsMargins(0, 0, 0, 0);
+    auto *column = new QVBoxLayout(this);
+    column->setContentsMargins(0, 0, 0, 0);
+    deviceGroup_ = new QGroupBox;
+    settingsGroup_ = new QGroupBox;
+    column->addWidget(deviceGroup_);
+    column->addWidget(settingsGroup_);
+    deviceForm_ = new QFormLayout(deviceGroup_);
+    form_ = new QFormLayout(settingsGroup_);
+    for (auto *form : {deviceForm_, form_}) {
+        form->setRowWrapPolicy(QFormLayout::WrapLongRows);
+        form->setFieldGrowthPolicy(QFormLayout::AllNonFixedFieldsGrow);
+    }
     const auto combo = [](const char *name) {
         auto *box = new QComboBox;
         box->setObjectName(QString::fromLatin1(name));
@@ -88,13 +101,18 @@ SystemScanPanel::SystemScanPanel(QWidget *parent) : QWidget(parent), form_(new Q
     scan_ = new QPushButton;
     scan_->setObjectName(QStringLiteral("scanSystemPage"));
     cancel_ = new QPushButton;
-    for (QWidget *widget : QList<QWidget *>{devices_, manualId_, colors_, dpi_, area_, width_, height_}) {
-        form_->addRow(new QLabel, widget);
-        qobject_cast<QLabel *>(form_->labelForField(widget))->setBuddy(widget);
-    }
-    form_->insertRow(1, refresh_);
-    form_->insertRow(3, connect_);
-    form_->addRow(status_);
+    const auto addField = [](QFormLayout *form, QWidget *field) {
+        auto *label = new QLabel;
+        label->setBuddy(field);
+        form->addRow(label, field);
+    };
+    addField(deviceForm_, devices_);
+    deviceForm_->addRow(refresh_);
+    addField(deviceForm_, manualId_);
+    deviceForm_->addRow(connect_);
+    deviceForm_->addRow(status_);
+    for (QWidget *field : QList<QWidget *>{colors_, dpi_, area_, width_, height_})
+        addField(form_, field);
     form_->addRow(validation_);
     form_->addRow(scan_);
     form_->addRow(cancel_);
@@ -161,16 +179,18 @@ void SystemScanPanel::setStatus(const char *message, const QString &detail)
 
 void SystemScanPanel::retranslate()
 {
-    const auto caption = [this](QWidget *field, const char *source) {
-        qobject_cast<QLabel *>(form_->labelForField(field))->setText(text(source));
+    deviceGroup_->setTitle(text("Scanner"));
+    settingsGroup_->setTitle(text("Scan settings"));
+    const auto caption = [](QFormLayout *form, QWidget *field, const char *source) {
+        qobject_cast<QLabel *>(form->labelForField(field))->setText(text(source));
     };
-    caption(devices_, "System scanner");
-    caption(manualId_, "SANE device name");
-    caption(colors_, "Scan color");
-    caption(dpi_, "Resolution (DPI)");
-    caption(area_, "Scan area");
-    caption(width_, "Scan width");
-    caption(height_, "Scan height");
+    caption(deviceForm_, devices_, "System scanner");
+    caption(deviceForm_, manualId_, "SANE device name");
+    caption(form_, colors_, "Scan color");
+    caption(form_, dpi_, "Resolution (DPI)");
+    caption(form_, area_, "Scan area");
+    caption(form_, width_, "Scan width");
+    caption(form_, height_, "Scan height");
     refresh_->setText(text("Refresh scanner list"));
     connect_->setText(text("Connect scanner"));
     scan_->setText(text("Scan into editor"));
@@ -470,10 +490,10 @@ void SystemScanPanel::applyOptions(const SystemScanOptions &options)
 
 void SystemScanPanel::updateControls()
 {
-    form_->setRowVisible(devices_, !manual_);
-    form_->setRowVisible(refresh_, !manual_);
-    form_->setRowVisible(manualId_, manual_);
-    form_->setRowVisible(connect_, manual_);
+    deviceForm_->setRowVisible(devices_, !manual_);
+    deviceForm_->setRowVisible(refresh_, !manual_);
+    deviceForm_->setRowVisible(manualId_, manual_);
+    deviceForm_->setRowVisible(connect_, manual_);
     devices_->setEnabled(!scanning_ && devices_->count() > 0);
     manualId_->setEnabled(!scanning_);
     refresh_->setEnabled(!process_);

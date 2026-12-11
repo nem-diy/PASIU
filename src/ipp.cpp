@@ -23,6 +23,7 @@ constexpr quint8 JobAttributes = 0x02;
 constexpr quint8 EndAttributes = 0x03;
 constexpr quint8 Integer = 0x21;
 constexpr quint8 Boolean = 0x22;
+constexpr quint8 Enum = 0x23;
 constexpr quint8 Resolution = 0x32;
 constexpr quint8 IntegerRange = 0x33;
 constexpr quint8 BeginCollection = 0x34;
@@ -289,6 +290,18 @@ QSize resolutionDpi(const Field &field)
     return unit == 3 ? QSize(x, y) : QSize(qRound(x * 2.54), qRound(y * 2.54));
 }
 
+double supportedMargin(const std::vector<Field> &fields, QByteArrayView name)
+{
+    // without per-paper data use the largest reported margin on this edge
+    int largest = -1;
+    for (const Field &field : fields) {
+        if (field.name == name && field.tag == Integer && field.value.size() == 4) {
+            largest = std::max(largest, int(qFromBigEndian<qint32>(field.value.constData())));
+        }
+    }
+    return largest >= 0 ? largest / 100.0 : 5.0;
+}
+
 Printer readPrinter(const IppReply &reply, const QUrl &uri, int major)
 {
     const auto &fields = reply.fields;
@@ -314,6 +327,14 @@ Printer readPrinter(const IppReply &reply, const QUrl &uri, int major)
     printer.singleSided = strings(fields, "sides-supported").contains("one-sided");
     printer.mediaMembers = strings(fields, "media-col-supported");
     for (const auto &field : fields) {
+        if (field.tag == Enum && field.value.size() == 4
+            && (field.name == "print-quality-supported" || field.name == "print-quality-default")) {
+            const int quality = qFromBigEndian<qint32>(field.value.constData());
+            if (quality >= 3 && quality <= 5) {
+                if (field.name == "print-quality-default") printer.defaultQuality = quality;
+                else if (!printer.printQualities.contains(quality)) printer.printQualities.append(quality);
+            }
+        }
         if (field.name == "media-col-database" || field.name == "media-col-default") {
             if (const auto media = readMedia(field)) {
                 if (media->minimum != media->maximum) {
@@ -352,11 +373,15 @@ Printer readPrinter(const IppReply &reply, const QUrl &uri, int major)
     if (printer.media.isEmpty() && printer.customMedia.isEmpty()) {
         const auto supportedMedia = strings(fields, "media-supported");
         const auto defaultMedia = string(fields, "media-default");
+        const QMarginsF margins(supportedMargin(fields, "media-left-margin-supported"),
+                                supportedMargin(fields, "media-top-margin-supported"),
+                                supportedMargin(fields, "media-right-margin-supported"),
+                                supportedMargin(fields, "media-bottom-margin-supported"));
         for (const auto &preset : paperPresets()) {
             if (!supportedMedia.contains(preset.keyword)) {
                 continue;
             }
-            const Media medium{preset.sizeMm, QMarginsF(5, 5, 5, 5), preset.keyword, {}, {}};
+            const Media medium{preset.sizeMm, margins, preset.keyword, {}, {}};
             if (medium.name == defaultMedia) {
                 printer.media.prepend(medium);
             } else {
@@ -365,6 +390,7 @@ Printer readPrinter(const IppReply &reply, const QUrl &uri, int major)
         }
         printer.mediaByKeyword = !printer.media.isEmpty();
     }
+    std::ranges::sort(printer.printQualities);
     std::ranges::sort(printer.rasterDpi);
     return printer;
 }
@@ -390,7 +416,7 @@ QString ippError(const IppReply &reply)
 }
 
 QByteArray printHeader(const Printer &printer, const Media &media,
-                       QByteArrayView format, int dpi, quint32 requestId)
+                       QByteArrayView format, int dpi, quint32 requestId, int quality)
 {
     auto data = requestHeader(printer.uri, 0x0002, printer.ippMajor, requestId);
     attribute(data, Name, "requesting-user-name", "PASIU");
@@ -398,6 +424,9 @@ QByteArray printHeader(const Printer &printer, const Media &media,
     attribute(data, Boolean, "ipp-attribute-fidelity", QByteArray(1, 1));
     attribute(data, MimeType, "document-format", format);
     data.append(char(JobAttributes));
+    if (printer.printQualities.contains(quality)) {
+        attribute(data, Enum, "print-quality", intValue(quality));
+    }
     if (printer.noScaling) {
         attribute(data, Keyword, "print-scaling", "none");
     }
@@ -502,7 +531,7 @@ std::optional<Media> customMediaFor(const Printer &printer, QSizeF size, bool bo
 }
 
 QString preparePrint(QIODevice &output, const Printer &printer, const Media &media,
-                     const Layout &layout, const QImage &image, quint32 requestId)
+                     const Layout &layout, const QImage &image, quint32 requestId, int quality)
 {
     const bool raster = printer.acceptsRasterDpi(layout.dpi);
     if (!raster && !printer.pdf) {
@@ -519,7 +548,7 @@ QString preparePrint(QIODevice &output, const Printer &printer, const Media &med
             }());
     }
     const QByteArray header = printHeader(printer, media, raster ? "image/pwg-raster" : "application/pdf",
-                                          layout.dpi, requestId);
+                                          layout.dpi, requestId, quality);
     if (output.write(header) != header.size()) {
         return output.errorString();
     }
@@ -643,7 +672,8 @@ void IppClient::connectPrinter(const QUrl &uri, int major, int timeoutMs)
     QByteArrayView name = "requested-attributes";
     for (const auto *value : {"printer-name", "printer-is-accepting-jobs", "media-col-database", "media-col-default", "media-col-supported",
                               "media-supported", "media-default", "document-format-supported",
-                              "print-scaling-supported", "sides-supported", "printer-resolution-default",
+                              "media-left-margin-supported", "media-top-margin-supported", "media-right-margin-supported", "media-bottom-margin-supported",
+                              "print-scaling-supported", "print-quality-supported", "print-quality-default", "sides-supported", "printer-resolution-default",
                               "printer-resolution-supported", "pwg-raster-document-type-supported",
                               "pwg-raster-document-resolution-supported"}) {
         attribute(data, Keyword, name, value);

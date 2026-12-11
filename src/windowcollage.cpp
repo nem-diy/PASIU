@@ -6,6 +6,7 @@
 #include <QFileInfo>
 #include <QFormLayout>
 #include <QHBoxLayout>
+#include <QLabel>
 #include <QPushButton>
 #include <QPixmap>
 #include <QSignalBlocker>
@@ -18,6 +19,10 @@ QWidget *Window::collagePanel()
     auto *panel = new QWidget;
     collageForm_ = new QFormLayout(panel);
     collageForm_->setContentsMargins(0, 0, 0, 0);
+    auto *marginHint = new QLabel;
+    marginHint->setWordWrap(true);
+    localize(marginHint, &QLabel::setText, "For accurate photo sizes, print collages with margins. Borderless printing may crop the edges.");
+    collageForm_->addRow(marginHint);
     photoList_ = new QComboBox;
     photoList_->setObjectName(QStringLiteral("collagePhotos"));
     photoList_->setMinimumContentsLength(12);

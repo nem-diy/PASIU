@@ -43,6 +43,8 @@ struct Layout
     QPointF cropPosition{0.5, 0.5};
     double cropZoom = 1;
 
+    QSizeF printScale{1, 1};
+
     QRectF photoSample(QSize pixels) const;
 
     QRectF printableOnSheet() const;

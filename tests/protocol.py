@@ -59,6 +59,11 @@ class Devices(BaseHTTPRequestHandler):
             return
         if self.path in ("/ipp/print", "/printers/office"):
             if operation == 0x0002:
+                quality = attribute(0x23, b"print-quality", struct.pack(">i", 4 if self.server.layout_jobs == 0 else 5))
+                if self.path == "/printers/office":
+                    assert quality in body
+                else:
+                    assert b"print-quality" not in body
                 resolution = struct.pack(">iiB", 600, 600, 3)
                 assert b"printer-resolution\x00\x09" + resolution in body
                 assert b"iso_a4_210x297mm" in body and b"print-scaling" in body
@@ -79,6 +84,17 @@ class Devices(BaseHTTPRequestHandler):
             reply += attribute(0x49, b"document-format-supported", b"application/pdf")
             reply += attribute(0x44, b"print-scaling-supported", b"none")
             reply += attribute(0x44, b"media-supported", b"iso_a4_210x297mm")
+            reply += attribute(0x44, b"", b"iso_a5_148x210mm")
+            reply += attribute(0x44, b"media-default", b"iso_a4_210x297mm")
+            assert b"print-quality-supported" in body and b"print-quality-default" in body
+            reply += attribute(0x23, b"print-quality-supported", struct.pack(">i", 5))
+            reply += attribute(0x23, b"", struct.pack(">i", 3))
+            reply += attribute(0x23, b"", struct.pack(">i", 4))
+            reply += attribute(0x23, b"print-quality-default", struct.pack(">i", 4))
+            assert b"media-left-margin-supported" in body
+            reply += attribute(0x21, b"media-left-margin-supported", struct.pack(">i", 0))
+            reply += attribute(0x21, b"", struct.pack(">i", 300))
+            reply += attribute(0x21, b"media-right-margin-supported", struct.pack(">i", 440))
             reply += attribute(0x32, b"printer-resolution-default", resolution(600))
             reply += attribute(0x32, b"printer-resolution-supported", resolution(300))
             reply += attribute(0x32, b"", resolution(600))
@@ -192,7 +208,7 @@ def main():
             lpd_result.result()
         assert server.scanned and server.printed
         if sys.platform.startswith("linux") and not test.lower().endswith(".exe"):
-            assert server.offline_probed and server.layout_jobs == 1
+            assert server.offline_probed and server.layout_jobs == 2
     print("Loopback files were fully received and verified")
 
 

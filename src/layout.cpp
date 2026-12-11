@@ -58,10 +58,17 @@ QImage renderBand(const Layout &layout, const QImage &source, int column, int ro
     painter.translate(0, -firstRow);
     painter.scale(pixels.width() / layout.paperMm.width(), pixels.height() / layout.paperMm.height());
     painter.setClipRect(printable);
+    if (layout.printScale != QSizeF(1, 1)) {
+        const QPointF center = printable.center();
+        painter.translate(center);
+        painter.scale(layout.printScale.width(), layout.printScale.height());
+        painter.translate(-center);
+        painter.setClipRect(printable, Qt::IntersectClip);
+    }
     if (layout.collage.enabled) {
-        const double mmPerRow = layout.paperMm.height() / pixels.height();
+        const QRectF visible = painter.worldTransform().inverted().mapRect(QRectF(page.rect()));
         layout.collage.paint(painter, layout.collage.geometry(layout.paperMm, layout.marginsMm),
-                             source, row, {0, firstRow * mmPerRow, layout.paperMm.width(), height * mmPerRow});
+                             source, row, visible);
     } else {
         const QPointF tileOrigin = layout.printableAt(column, row).topLeft();
         painter.translate(printable.topLeft() - tileOrigin);
