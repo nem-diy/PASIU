@@ -6,6 +6,7 @@
 #include "window.hpp"
 #include "zip.hpp"
 
+#include <QAbstractItemView>
 #include <QAction>
 #include <QApplication>
 #include <QBuffer>
@@ -23,6 +24,7 @@
 #include <QMenu>
 #include <QPainter>
 #include <QPushButton>
+#include <QScreen>
 #include <QScrollArea>
 #include <QScrollBar>
 #include <QSplitter>
@@ -1166,6 +1168,21 @@ void PasiuTests::initialPanelWidth()
     QVERIFY(photo().save(file));
     window.openImage(file);
     QCoreApplication::processEvents();
+    QCOMPARE(panel->horizontalScrollBar()->maximum(), 0);
+
+    auto *paper = panel->findChild<QComboBox *>(QStringLiteral("paperSize"));
+    QVERIFY(paper);
+    auto *form = paper->parentWidget()->layout();
+    QCOMPARE(paper->width(), form->contentsRect().width());
+    const QString longName = QStringLiteral("A4 · 210 × 297 mm · borderless · photographic-glossy · photo-tray");
+    paper->setItemText(paper->currentIndex(), longName);
+    paper->showPopup();
+    QCoreApplication::processEvents();
+    auto *list = paper->view();
+    const int textWidth = list->fontMetrics().horizontalAdvance(longName);
+    const int screenWidth = paper->screen()->availableGeometry().width();
+    QVERIFY(list->viewport()->width() >= std::min(textWidth, screenWidth - list->verticalScrollBar()->width()));
+    paper->hidePopup();
     QCOMPARE(panel->horizontalScrollBar()->maximum(), 0);
 
     auto *splitter = window.findChild<QSplitter *>();

@@ -8,6 +8,7 @@
 #include "systemscanpanel.hpp"
 
 #include <QAbstractButton>
+#include <QAbstractItemView>
 #include <QAction>
 #include <QActionGroup>
 #include <QApplication>
@@ -38,6 +39,7 @@
 #include <QProgressBar>
 #include <QPushButton>
 #include <QRandomGenerator>
+#include <QScreen>
 #include <QScrollArea>
 #include <QScrollBar>
 #include <QSignalBlocker>
@@ -57,6 +59,33 @@
 
 namespace pasiu {
 namespace {
+
+class PaperPicker final : public QComboBox
+{
+public:
+    void showPopup() override
+    {
+        auto *list = view();
+        const auto metrics = list->fontMetrics();
+        int longest = 0;
+        for (int row = 0; row < count(); ++row) {
+            longest = std::max(longest, metrics.horizontalAdvance(itemText(row)));
+        }
+        const int padding = list->verticalScrollBar()->sizeHint().width() + 2 * metrics.horizontalAdvance('M');
+        list->setMinimumWidth(std::min(longest + padding, screen()->availableGeometry().width()));
+        QComboBox::showPopup();
+    }
+
+protected:
+    bool event(QEvent *event) override
+    {
+        if (event->type() == QEvent::ToolTip) {
+            setToolTip(currentIndex() >= 0 ? currentText()
+                : text("Select a printer in Layout and choose a supported paper size."));
+        }
+        return QComboBox::event(event);
+    }
+};
 
 QDoubleSpinBox *millimeterBox(double minimum = 0)
 {
@@ -420,6 +449,20 @@ void Window::localize(std::function<void()> refresh)
     localized_.push_back(std::move(refresh));
 }
 
+QComboBox *Window::addPaperPicker(QFormLayout *form, const char *name)
+{
+    auto *picker = new PaperPicker;
+    picker->setObjectName(QString::fromLatin1(name));
+    picker->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
+    picker->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Fixed);
+    auto *caption = new QLabel;
+    localize(caption, &QLabel::setText, "Paper size");
+    caption->setBuddy(picker);
+    form->addRow(caption);
+    form->addRow(picker);
+    return picker;
+}
+
 void Window::addLocalizedRow(QFormLayout *form, const char *source, QWidget *field)
 {
     auto *caption = new QLabel;
@@ -664,10 +707,7 @@ QWidget *Window::editorPanel()
     localize(paperGroup, &QGroupBox::setTitle, "Paper and output");
     paperForm_ = new QFormLayout(paperGroup);
     paperForm_->setRowWrapPolicy(QFormLayout::WrapLongRows);
-    paper_ = new QComboBox;
-    paper_->setObjectName(QStringLiteral("paperSize"));
-    paper_->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
-    paper_->setMinimumContentsLength(12);
+    paper_ = addPaperPicker(paperForm_, "paperSize");
     margins_ = label();
     paperWidth_ = millimeterBox(1);
     paperHeight_ = millimeterBox(1);
@@ -700,7 +740,6 @@ QWidget *Window::editorPanel()
     localize(poster_, &QCheckBox::setText, "Tile across sheets");
     localize(overlap_, &QWidget::setToolTip, "Percentage of the printable width and height on each sheet.");
     overlap_->setKeyboardTracking(false);
-    addLocalizedRow(paperForm_, "Paper size", paper_);
     addLocalizedRow(paperForm_, "Paper width", paperWidth_);
     addLocalizedRow(paperForm_, "Paper height", paperHeight_);
     paperForm_->addRow(margins_);

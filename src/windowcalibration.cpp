@@ -43,17 +43,8 @@ QWidget *Window::calibrationPanel()
         return form;
     };
     auto *test = section("Test sheet");
-    calibrationPaper_ = new QComboBox;
+    calibrationPaper_ = addPaperPicker(test, "calibrationPaper");
     localize(calibrationPaper_, &QComboBox::setPlaceholderText, "Choose a printer…");
-    localize(calibrationPaper_, &QWidget::setToolTip, "Select a printer in Layout and choose a supported paper size.");
-    calibrationPaper_->setObjectName(QStringLiteral("calibrationPaper"));
-    calibrationPaper_->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
-    calibrationPaper_->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Fixed);
-    auto *paperLabel = new QLabel;
-    localize(paperLabel, &QLabel::setText, "Paper size");
-    paperLabel->setBuddy(calibrationPaper_);
-    test->addRow(paperLabel);
-    test->addRow(calibrationPaper_);
     connect(calibrationPaper_, &QComboBox::activated, this, [this](int index) {
         paper_->setCurrentIndex(calibrationPaper_->itemData(index).toInt());
         savedCalibrations_->setCurrentIndex(savedCalibrations_->findData(calibrationKey_));

@@ -105,6 +105,7 @@ private:
     void setPhotoIcon(int index, const QImage &thumbnail);
     void selectCollagePhoto(int index);
     void localize(std::function<void()> refresh);
+    QComboBox *addPaperPicker(QFormLayout *form, const char *name);
     void addLocalizedRow(QFormLayout *form, const char *source, QWidget *field);
     template<typename Widget, typename Setter>
     void localize(Widget *widget, Setter setter, const char *source)
